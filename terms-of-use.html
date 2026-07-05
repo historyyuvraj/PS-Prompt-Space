@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Prompt Space — Terms of Use</title>
+<style>
+  :root {
+    --ink:#14171C; --paper:#F6F7F5; --quill:#3457D5; --clay:#B5503E; --brass:#AB7A2E;
+    --bg-app:#EEF0EE; --bg-surface:#FFFFFF; --text-primary:#14171C; --text-secondary:#565D68; --text-tertiary:#8A909B;
+    --border-subtle:#E4E6E9; --border-default:#D8DBDF; --warn-soft:#F5EDE1;
+    --font-ui:-apple-system,BlinkMacSystemFont,"Segoe UI","Inter",Roboto,Helvetica,Arial,sans-serif;
+    --font-mono:ui-monospace,"SF Mono","Cascadia Code","JetBrains Mono",Menlo,Consolas,"Roboto Mono",monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg-app:#0E1013; --bg-surface:#181B20; --text-primary:#EDEEF0; --text-secondary:#A6ACB6; --text-tertiary:#767D88; --border-subtle:#262A31; --border-default:#33383F; --warn-soft:#2C2313; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg-app); color:var(--text-primary); font-family:var(--font-ui); line-height:1.65; }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 64px 24px 96px; }
+  .brand { display:flex; align-items:center; gap:12px; margin-bottom: 40px; }
+  .brand-mark { width:30px; height:30px; border-radius:8px; background:var(--ink); color:var(--paper); display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-weight:700; font-size:12px; }
+  @media (prefers-color-scheme: dark) { .brand-mark { background: var(--text-primary); color: var(--bg-app); } }
+  .brand-name { font-weight:700; font-size:15px; }
+  h1 { font-size: 2rem; letter-spacing:-.5px; margin: 0 0 6px; }
+  .subtitle { color: var(--text-tertiary); font-size: .9rem; margin-bottom: 32px; }
+  .callout { background: var(--warn-soft); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 16px 20px; font-size: .875rem; color: var(--text-secondary); margin-bottom: 32px; }
+  .callout strong { color: var(--text-primary); }
+  section { margin-bottom: 28px; }
+  h2 { font-size: 1.05rem; margin: 0 0 10px; letter-spacing: -.1px; }
+  p, li { color: var(--text-secondary); font-size: .925rem; }
+  ul, ol { padding-left: 20px; margin: 8px 0; }
+  li { margin-bottom: 6px; }
+  a { color: var(--quill); text-decoration: none; font-weight: 600; }
+  a:hover { text-decoration: underline; }
+  code { font-family: var(--font-mono); font-size: .85em; background: var(--border-subtle); padding: 1px 5px; border-radius: 4px; }
+  .foot-links { display:flex; gap: 16px; margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--border-subtle); font-size: .85rem; }
+  .num { font-family: var(--font-mono); color: var(--text-tertiary); font-weight: 700; margin-right: 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><div class="brand-mark">PS</div><span class="brand-name">Prompt Space</span></div>
+
+  <h1>Terms of Use</h1>
+  <p class="subtitle">Last updated July 2026 · Applies to the Prompt Space application</p>
+
+  <div class="callout">
+    <strong>The short version:</strong> Prompt Space runs entirely on your own device. There's no account, no server, and nothing you write is ever sent anywhere. That also means <strong>only you</strong> hold your data — please use the built-in Export feature to keep backups.
+  </div>
+
+  <section>
+    <h2><span class="num">1.</span>Acceptance of these terms</h2>
+    <p>By opening or using Prompt Space, you agree to these Terms of Use. If you don't agree, simply don't use the application.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">2.</span>What this application is</h2>
+    <p>Prompt Space is a local, offline prompt-organization tool distributed as a single HTML file. It has no backend server, no user accounts, and no login. Every feature runs inside your own browser.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">3.</span>Your data and privacy</h2>
+    <p>All workspaces, folders, prompts, tags, and version history you create are stored locally in your browser (or, in a hosted preview context, in that context's equivalent local storage layer). Prompt Space does not transmit your content to any server, does not use analytics or trackers, and has no way to see what you write.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">4.</span>Data-loss disclaimer</h2>
+    <p>Because everything lives in local browser storage, your data can be lost if you clear your browser's site data or cache, switch browsers or devices, use private/incognito mode, uninstall the browser, or run into a browser storage limit. <strong>Prompt Space cannot recover lost data on its own.</strong> Use <em>Settings → Backup &amp; Restore</em> to export a portable <code>.json</code> backup regularly, especially before clearing browser data or switching devices.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">5.</span>License and attribution</h2>
+    <p>Prompt Space is distributed under the MIT License with an added attribution requirement: any copy, fork, or derivative of this project must retain visible credit to <strong>HistoryYuvraj</strong> as the original creator. See the <code>LICENSE</code> file included with this project for the full text.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">6.</span>No warranty</h2>
+    <p>Prompt Space is provided <strong>"as is,"</strong> without warranty of any kind, express or implied, including but not limited to fitness for a particular purpose, reliability, or freedom from bugs.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">7.</span>Limitation of liability</h2>
+    <p>To the fullest extent permitted by law, the creator of Prompt Space is not liable for any loss of data, loss of use, or other damages arising from your use of the application.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">8.</span>Changes to these terms</h2>
+    <p>These terms may be updated in future versions of Prompt Space. Continuing to use the application after an update means you accept the revised terms.</p>
+  </section>
+
+  <section>
+    <h2><span class="num">9.</span>Not legal advice</h2>
+    <p>This document is a plain-language template written for a personal, open-source project. It isn't drafted or reviewed by a lawyer and shouldn't be treated as legal advice. If you redistribute Prompt Space as part of a commercial product, consider having your own terms reviewed by a qualified professional.</p>
+  </section>
+
+  <div class="foot-links">
+    <a href="prompt-space.html">← Back to Prompt Space</a>
+    <a href="credits.html">Credits</a>
+  </div>
+</div>
+</body>
+</html>

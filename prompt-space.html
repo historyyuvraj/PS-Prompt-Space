@@ -1,0 +1,3384 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light" data-accent="quill">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1"/>
+<title>Prompt Space — a workspace for your prompts</title>
+<meta name="description" content="Prompt Space is a local-first, offline workspace for writing, organizing, and versioning AI prompts. No servers, no accounts — everything stays on your device."/>
+<style>
+/* ===================================================================
+   PROMPT SPACE — DESIGN SYSTEM
+   Palette: Ink / Paper / Quill (cobalt accent) / Brass / Moss / Clay
+   Type: system sans (UI) + system mono (content & data)
+   =================================================================== */
+
+/* ---------- Reset ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+h1, h2, h3, h4, h5, h6, p { margin: 0; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: none; }
+a { color: inherit; text-decoration: none; }
+img, svg { display: block; max-width: 100%; }
+[hidden] { display: none !important; }
+::selection { background: rgba(52, 87, 213, .25); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+
+/* ---------- Tokens ---------- */
+:root {
+  --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", Roboto, Helvetica, Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, "Roboto Mono", monospace;
+
+  --ink: #14171C;
+  --paper: #F6F7F5;
+  --quill: #3457D5;
+  --quill-dim: #B9C6F2;
+  --brass: #AB7A2E;
+  --moss: #3F7A5E;
+  --clay: #B5503E;
+
+  /* light theme surfaces */
+  --bg-app: #EEF0EE;
+  --bg-surface: #FFFFFF;
+  --bg-surface-2: #F6F7F5;
+  --bg-surface-3: #ECEEEC;
+  --bg-overlay: rgba(20, 23, 28, .48);
+  --bg-hover: rgba(20, 23, 28, .045);
+  --bg-active: rgba(52, 87, 213, .09);
+  --bg-selected: rgba(52, 87, 213, .12);
+
+  --text-primary: #14171C;
+  --text-secondary: #565D68;
+  --text-tertiary: #8A909B;
+  --text-on-accent: #FFFFFF;
+  --text-inverse: #F6F7F5;
+
+  --border-subtle: #E4E6E9;
+  --border-default: #D8DBDF;
+  --border-strong: #B9BEC5;
+
+  --accent: var(--quill);
+  --accent-hover: #2C49BE;
+  --accent-soft: #EAEEFC;
+  --accent-soft-border: #C9D3F4;
+
+  --success: var(--moss);
+  --success-soft: #E7F1EC;
+  --danger: var(--clay);
+  --danger-soft: #F8E9E6;
+  --warning: var(--brass);
+  --warning-soft: #F5EDE1;
+  --favorite: var(--brass);
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-pill: 999px;
+
+  --sp-1: 2px; --sp-2: 4px; --sp-3: 6px; --sp-4: 8px; --sp-5: 10px;
+  --sp-6: 12px; --sp-7: 16px; --sp-8: 20px; --sp-9: 24px; --sp-10: 28px;
+  --sp-11: 32px; --sp-12: 40px; --sp-13: 48px; --sp-14: 64px;
+
+  --text-xs: .75rem;   --text-sm: .8125rem; --text-base: .875rem;
+  --text-md: 1rem;     --text-lg: 1.125rem; --text-xl: 1.375rem;
+  --text-2xl: 1.75rem; --text-3xl: 2.25rem;
+
+  --shadow-xs: 0 1px 2px rgba(20,23,28,.05);
+  --shadow-sm: 0 1px 3px rgba(20,23,28,.07), 0 1px 2px rgba(20,23,28,.04);
+  --shadow-md: 0 6px 16px rgba(20,23,28,.09), 0 2px 4px rgba(20,23,28,.05);
+  --shadow-lg: 0 16px 36px rgba(20,23,28,.14), 0 4px 10px rgba(20,23,28,.06);
+  --shadow-focus: 0 0 0 3px rgba(52,87,213,.30);
+
+  --dur-fast: 120ms; --dur-base: 180ms; --dur-slow: 280ms;
+  --ease: cubic-bezier(.2,.7,.3,1);
+
+  --topbar-h: 52px;
+  --statusbar-h: 28px;
+  --sidebar-w: 252px;
+  --sidebar-collapsed-w: 56px;
+  --context-w: 328px;
+
+  --z-sidebar: 10; --z-topbar: 20; --z-context: 15; --z-fab: 25;
+  --z-dropdown: 40; --z-modal-backdrop: 50; --z-modal: 51;
+  --z-palette: 60; --z-toast: 70; --z-tooltip: 80; --z-ctxmenu: 45;
+
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-app: #0E1013;
+  --bg-surface: #181B20;
+  --bg-surface-2: #1F2329;
+  --bg-surface-3: #262B32;
+  --bg-overlay: rgba(6, 7, 9, .62);
+  --bg-hover: rgba(255, 255, 255, .05);
+  --bg-active: rgba(94, 129, 235, .16);
+  --bg-selected: rgba(94, 129, 235, .20);
+
+  --text-primary: #EDEEF0;
+  --text-secondary: #A6ACB6;
+  --text-tertiary: #767D88;
+  --text-inverse: #14171C;
+
+  --border-subtle: #262A31;
+  --border-default: #33383F;
+  --border-strong: #454B54;
+
+  --accent: #5E81EB;
+  --accent-hover: #7B9AF2;
+  --accent-soft: #1C2540;
+  --accent-soft-border: #33417A;
+
+  --success-soft: #16281F;
+  --danger-soft: #2E1A17;
+  --warning-soft: #2C2313;
+
+  --shadow-xs: 0 1px 2px rgba(0,0,0,.3);
+  --shadow-sm: 0 1px 3px rgba(0,0,0,.35);
+  --shadow-md: 0 6px 20px rgba(0,0,0,.4);
+  --shadow-lg: 0 20px 48px rgba(0,0,0,.5);
+  --shadow-focus: 0 0 0 3px rgba(94,129,235,.35);
+}
+
+/* Accent theme variants (settings customization) */
+[data-accent="moss"]   { --accent: #3F7A5E; --accent-hover: #2F6349; --accent-soft: #E7F1EC; --accent-soft-border: #BFDACE; --bg-active: rgba(63,122,94,.12); --bg-selected: rgba(63,122,94,.16); }
+[data-accent="clay"]   { --accent: #B5503E; --accent-hover: #984133; --accent-soft: #F8E9E6; --accent-soft-border: #E9C3BC; --bg-active: rgba(181,80,62,.10); --bg-selected: rgba(181,80,62,.14); }
+[data-accent="brass"]  { --accent: #AB7A2E; --accent-hover: #8E6423; --accent-soft: #F5EDE1; --accent-soft-border: #E3CDA0; --bg-active: rgba(171,122,46,.12); --bg-selected: rgba(171,122,46,.16); }
+[data-accent="violet"] { --accent: #6E56CF; --accent-hover: #5C46B5; --accent-soft: #EEEAFB; --accent-soft-border: #D2C6F2; --bg-active: rgba(110,86,207,.10); --bg-selected: rgba(110,86,207,.14); }
+[data-theme="dark"][data-accent="moss"]   { --accent: #4F9A76; --accent-soft: #17261E; --accent-soft-border: #2C4A3B; }
+[data-theme="dark"][data-accent="clay"]   { --accent: #CC6B57; --accent-soft: #2C1D19; --accent-soft-border: #4A2E27; }
+[data-theme="dark"][data-accent="brass"]  { --accent: #CB9A4E; --accent-soft: #29210F; --accent-soft-border: #493A20; }
+[data-theme="dark"][data-accent="violet"] { --accent: #8B72E0; --accent-soft: #211C39; --accent-soft-border: #362D5C; }
+
+body {
+  font-family: var(--font-ui);
+  background: var(--bg-app);
+  color: var(--text-primary);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.text-xs { font-size: var(--text-xs); } .text-sm { font-size: var(--text-sm); }
+.text-tertiary { color: var(--text-tertiary); } .text-secondary { color: var(--text-secondary); }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+/* Visible keyboard focus everywhere */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+button:focus-visible, .icon-btn:focus-visible { box-shadow: var(--shadow-focus); outline: none; }
+
+/* ---------- App shell ---------- */
+#app {
+  height: 100vh;
+  display: grid;
+  grid-template-rows: var(--topbar-h) 1fr var(--statusbar-h);
+  grid-template-columns: 1fr;
+}
+
+.topbar {
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-6);
+  padding: 0 var(--sp-7);
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border-subtle);
+  z-index: var(--z-topbar);
+  position: relative;
+}
+
+.body-row {
+  grid-row: 2;
+  display: flex;
+  min-height: 0;
+  position: relative;
+}
+
+.statusbar {
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--sp-7);
+  background: var(--bg-surface);
+  border-top: 1px solid var(--border-subtle);
+  font-size: var(--text-xs);
+  color: var(--text-tertiary);
+}
+.statusbar-group { display: flex; align-items: center; gap: var(--sp-6); }
+.statusbar-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); display: inline-block; }
+.statusbar-dot.saving { background: var(--brass); animation: pulse-dot 1s infinite; }
+@keyframes pulse-dot { 50% { opacity: .35; } }
+
+/* Brand mark */
+.brand { display: flex; align-items: center; gap: var(--sp-5); flex-shrink: 0; }
+.brand-mark {
+  width: 26px; height: 26px; border-radius: var(--radius-sm);
+  background: var(--ink); color: var(--paper);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono); font-weight: 700; font-size: 11px; letter-spacing: -.5px;
+}
+[data-theme="dark"] .brand-mark { background: var(--text-primary); color: var(--bg-app); }
+.brand-name { font-weight: 600; font-size: var(--text-base); letter-spacing: -.1px; white-space: nowrap; }
+
+/* Workspace switcher */
+.ws-switcher { position: relative; }
+.ws-switcher-btn {
+  display: flex; align-items: center; gap: var(--sp-4);
+  padding: var(--sp-3) var(--sp-5) var(--sp-3) var(--sp-3);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-2);
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast);
+  max-width: 220px;
+}
+.ws-switcher-btn:hover { background: var(--bg-hover); border-color: var(--border-default); }
+.ws-icon-badge {
+  width: 22px; height: 22px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; flex-shrink: 0;
+}
+.ws-name { font-weight: 600; font-size: var(--text-sm); }
+.ws-chevron { color: var(--text-tertiary); flex-shrink: 0; }
+
+/* Global search */
+.global-search {
+  flex: 1; max-width: 480px;
+  display: flex; align-items: center; gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-6);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-2);
+  color: var(--text-tertiary);
+  transition: all var(--dur-fast) var(--ease);
+}
+.global-search:hover { border-color: var(--border-default); background: var(--bg-hover); }
+.global-search svg { flex-shrink: 0; }
+.global-search span { font-size: var(--text-sm); flex: 1; text-align: left; }
+.kbd-hint {
+  font-family: var(--font-mono); font-size: 10px; padding: 2px 6px;
+  border: 1px solid var(--border-default); border-radius: var(--radius-sm);
+  color: var(--text-tertiary); background: var(--bg-surface);
+  line-height: 1.4;
+}
+
+.topbar-spacer { flex: 1; }
+.topbar-actions { display: flex; align-items: center; gap: var(--sp-4); flex-shrink: 0; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-4);
+  padding: var(--sp-4) var(--sp-7);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm); font-weight: 600;
+  border: 1px solid transparent;
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast), color var(--dur-fast), transform var(--dur-fast);
+  white-space: nowrap;
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--accent); color: var(--text-on-accent); box-shadow: var(--shadow-xs); }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-secondary { background: var(--bg-surface); border-color: var(--border-default); color: var(--text-primary); }
+.btn-secondary:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+.btn-ghost { background: transparent; color: var(--text-secondary); }
+.btn-ghost:hover { background: var(--bg-hover); color: var(--text-primary); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-danger:hover { filter: brightness(1.08); }
+.btn-sm { padding: var(--sp-3) var(--sp-5); font-size: var(--text-xs); }
+.btn-block { width: 100%; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn:disabled:active { transform: none; }
+
+.icon-btn {
+  width: 30px; height: 30px; border-radius: var(--radius-sm);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-secondary);
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast);
+  flex-shrink: 0;
+  position: relative;
+}
+.icon-btn:hover { background: var(--bg-hover); color: var(--text-primary); }
+.icon-btn.active { background: var(--bg-active); color: var(--accent); }
+.icon-btn.sm { width: 24px; height: 24px; }
+
+.fab {
+  position: absolute; right: var(--sp-9); bottom: var(--sp-9);
+  width: 48px; height: 48px; border-radius: var(--radius-pill);
+  background: var(--ink); color: var(--paper);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: var(--shadow-lg);
+  z-index: var(--z-fab);
+  transition: transform var(--dur-fast) var(--ease), background var(--dur-fast);
+}
+[data-theme="dark"] .fab { background: var(--accent); color: #fff; }
+.fab:hover { transform: scale(1.06); }
+.fab:active { transform: scale(.97); }
+
+/* ---------- Inputs ---------- */
+.field { display: flex; flex-direction: column; gap: var(--sp-3); }
+.field-label { font-size: var(--text-xs); font-weight: 600; color: var(--text-secondary); }
+.input, .textarea, .select {
+  width: 100%;
+  padding: var(--sp-5) var(--sp-6);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
+}
+.input:hover, .textarea:hover, .select:hover { border-color: var(--border-strong); }
+.input:focus, .textarea:focus, .select:focus { outline: none; border-color: var(--accent); box-shadow: var(--shadow-focus); }
+.textarea { resize: vertical; min-height: 80px; font-family: var(--font-mono); line-height: 1.6; }
+.select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='M4 6l4 4 4-4' stroke='%238A909B' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right var(--sp-5) center; padding-right: var(--sp-12); }
+.input-hint { font-size: 11px; color: var(--text-tertiary); }
+
+/* Chips / badges */
+.chip {
+  display: inline-flex; align-items: center; gap: var(--sp-2);
+  padding: 3px var(--sp-5);
+  border-radius: var(--radius-pill);
+  font-size: 11px; font-weight: 600;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface-2); color: var(--text-secondary);
+  white-space: nowrap;
+}
+.chip-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.chip-removable { padding-right: 4px; }
+.chip-remove { width: 14px; height: 14px; border-radius: 50%; display: flex; align-items: center; justify-content: center; opacity: .6; }
+.chip-remove:hover { opacity: 1; background: rgba(0,0,0,.08); }
+.chip.tag { background: var(--accent-soft); border-color: var(--accent-soft-border); color: var(--accent); }
+.chip.priority-low { background: var(--bg-surface-3); color: var(--text-tertiary); }
+.chip.priority-medium { background: var(--warning-soft); color: var(--brass); }
+.chip.priority-high { background: var(--danger-soft); color: var(--clay); }
+.chip.priority-critical { background: var(--clay); color: #fff; border-color: var(--clay); }
+.chip.status-draft { background: var(--bg-surface-3); color: var(--text-tertiary); }
+.chip.status-active { background: var(--success-soft); color: var(--moss); }
+.chip.status-review { background: var(--warning-soft); color: var(--brass); }
+.chip.status-archived { background: var(--bg-surface-3); color: var(--text-tertiary); }
+.chip.difficulty { font-family: var(--font-mono); }
+
+/* Toggle switch */
+.toggle { position: relative; width: 36px; height: 20px; border-radius: var(--radius-pill); background: var(--border-default); flex-shrink: 0; transition: background var(--dur-fast); }
+.toggle.on { background: var(--accent); }
+.toggle-knob { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: var(--shadow-xs); transition: transform var(--dur-fast) var(--ease); }
+.toggle.on .toggle-knob { transform: translateX(16px); }
+
+/* Segmented control (view toggle etc) */
+.segmented { display: inline-flex; padding: 2px; background: var(--bg-surface-2); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+.segmented button { padding: var(--sp-3) var(--sp-6); border-radius: var(--radius-sm); font-size: var(--text-xs); font-weight: 600; color: var(--text-tertiary); display: flex; align-items: center; gap: var(--sp-2); }
+.segmented button.active { background: var(--bg-surface); color: var(--text-primary); box-shadow: var(--shadow-xs); }
+
+/* ---------- Sidebar ---------- */
+.sidebar {
+  width: var(--sidebar-w);
+  flex-shrink: 0;
+  background: var(--bg-surface);
+  border-right: 1px solid var(--border-subtle);
+  display: flex; flex-direction: column;
+  transition: width var(--dur-base) var(--ease);
+  z-index: var(--z-sidebar);
+  overflow: hidden;
+}
+.sidebar.collapsed { width: var(--sidebar-collapsed-w); }
+.sidebar-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; padding: var(--sp-6) var(--sp-5); }
+.sidebar-section { margin-bottom: var(--sp-8); }
+.sidebar-section-title {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: var(--sp-3) var(--sp-4); margin-bottom: 2px;
+  font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+.sidebar.collapsed .sidebar-section-title,
+.sidebar.collapsed .nav-label,
+.sidebar.collapsed .nav-count,
+.sidebar.collapsed .folder-name,
+.sidebar.collapsed .folder-count,
+.sidebar.collapsed .tag-cloud,
+.sidebar.collapsed .sidebar-storage { display: none; }
+
+.nav-item {
+  display: flex; align-items: center; gap: var(--sp-5);
+  padding: var(--sp-4) var(--sp-4);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary); font-size: var(--text-sm); font-weight: 500;
+  transition: background var(--dur-fast); position: relative;
+  width: 100%; text-align: left;
+}
+.nav-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+.nav-item.active { background: var(--bg-selected); color: var(--accent); font-weight: 600; }
+.nav-item svg { flex-shrink: 0; opacity: .85; }
+.nav-count { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--text-tertiary); }
+.nav-item.active .nav-count { color: var(--accent); }
+
+.folder-tree { display: flex; flex-direction: column; gap: 1px; }
+.folder-row {
+  display: flex; align-items: center; gap: var(--sp-3);
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--radius-sm);
+  cursor: pointer; position: relative;
+  color: var(--text-secondary);
+}
+.folder-row:hover { background: var(--bg-hover); }
+.folder-row:hover .folder-actions { opacity: 1; }
+.folder-row.active { background: var(--bg-selected); color: var(--accent); font-weight: 600; }
+.folder-row.drag-over { outline: 2px dashed var(--accent); outline-offset: -2px; background: var(--bg-active); }
+.folder-row.dragging { opacity: .4; }
+.folder-caret { width: 14px; height: 14px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--text-tertiary); transition: transform var(--dur-fast); }
+.folder-caret.expanded { transform: rotate(90deg); }
+.folder-icon { width: 16px; text-align: center; flex-shrink: 0; font-size: 13px; }
+.folder-name { flex: 1; font-size: var(--text-sm); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.folder-count { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-tertiary); }
+.folder-actions { display: flex; gap: 1px; opacity: 0; transition: opacity var(--dur-fast); }
+.folder-children { padding-left: 16px; }
+.folder-pin-dot { color: var(--brass); font-size: 9px; }
+
+.tag-cloud { display: flex; flex-wrap: wrap; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); }
+.tag-cloud-item { color: var(--text-secondary); font-size: var(--text-xs); border-radius: var(--radius-sm); padding: 2px 6px; transition: all var(--dur-fast); }
+.tag-cloud-item:hover { background: var(--bg-hover); color: var(--text-primary); }
+.tag-cloud-item.active { background: var(--bg-selected); color: var(--accent); font-weight: 600; }
+
+.sidebar-add-btn { opacity: .55; }
+.sidebar-add-btn:hover { opacity: 1; }
+
+.sidebar-footer { border-top: 1px solid var(--border-subtle); padding: var(--sp-5); display: flex; align-items: center; gap: var(--sp-4); }
+.sidebar-storage { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+.storage-bar-track { height: 3px; background: var(--bg-surface-3); border-radius: var(--radius-pill); overflow: hidden; }
+.storage-bar-fill { height: 100%; background: var(--accent); border-radius: var(--radius-pill); transition: width var(--dur-slow) var(--ease); }
+.storage-label { font-size: 10.5px; color: var(--text-tertiary); }
+
+/* ---------- Main workspace ---------- */
+.main {
+  flex: 1; min-width: 0;
+  display: flex; flex-direction: column;
+  background: var(--bg-app);
+  overflow: hidden;
+}
+.main-header {
+  display: flex; align-items: center; gap: var(--sp-6);
+  padding: var(--sp-7) var(--sp-9) var(--sp-5);
+  flex-shrink: 0;
+}
+.breadcrumb { display: flex; align-items: center; gap: var(--sp-3); font-size: var(--text-2xl); font-weight: 700; letter-spacing: -.3px; }
+.breadcrumb-sep { color: var(--text-tertiary); font-weight: 400; font-size: var(--text-lg); }
+.breadcrumb-sub { color: var(--text-tertiary); font-weight: 400; }
+.main-header-spacer { flex: 1; }
+.main-toolbar { display: flex; align-items: center; gap: var(--sp-6); padding: 0 var(--sp-9) var(--sp-6); flex-shrink: 0; flex-wrap: wrap; }
+.main-scroll { flex: 1; overflow-y: auto; padding: 0 var(--sp-9) var(--sp-11); }
+
+.empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: var(--sp-14) var(--sp-9); gap: var(--sp-6); color: var(--text-secondary); }
+.empty-state-icon { width: 56px; height: 56px; border-radius: var(--radius-lg); background: var(--bg-surface); border: 1px solid var(--border-subtle); display: flex; align-items: center; justify-content: center; font-size: 24px; margin-bottom: var(--sp-3); }
+.empty-state h3 { font-size: var(--text-lg); color: var(--text-primary); }
+.empty-state p { max-width: 360px; font-size: var(--text-sm); }
+.empty-state-actions { display: flex; gap: var(--sp-5); margin-top: var(--sp-3); }
+
+/* Dashboard bento grid */
+.dash-greeting { margin-bottom: var(--sp-8); }
+.dash-greeting h1 { font-size: var(--text-3xl); letter-spacing: -.5px; font-weight: 700; }
+.dash-greeting p { color: var(--text-tertiary); font-size: var(--text-sm); margin-top: 2px; }
+.bento {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: var(--sp-7);
+}
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  padding: var(--sp-7);
+  display: flex; flex-direction: column;
+  min-width: 0;
+}
+.card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--sp-6); }
+.card-title { font-size: var(--text-sm); font-weight: 700; display: flex; align-items: center; gap: var(--sp-4); }
+.card-title-icon { width: 26px; height: 26px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+.card-action-link { font-size: 11px; color: var(--text-tertiary); font-weight: 600; }
+.card-action-link:hover { color: var(--accent); }
+
+.span-3 { grid-column: span 3; } .span-4 { grid-column: span 4; }
+.span-5 { grid-column: span 5; } .span-6 { grid-column: span 6; }
+.span-7 { grid-column: span 7; } .span-8 { grid-column: span 8; }
+.span-9 { grid-column: span 9; } .span-12 { grid-column: span 12; }
+@media (max-width: 1180px) { .bento { grid-template-columns: repeat(6, 1fr); } .span-3, .span-4 { grid-column: span 3; } .span-5, .span-6, .span-7 { grid-column: span 6; } .span-8, .span-9 { grid-column: span 6; } }
+@media (max-width: 720px) { .bento { grid-template-columns: 1fr; } .bento > * { grid-column: 1 / -1 !important; } }
+
+.stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--sp-6); }
+.stat-block .stat-num { font-family: var(--font-mono); font-size: var(--text-xl); font-weight: 700; letter-spacing: -.5px; }
+.stat-block .stat-label { font-size: 11px; color: var(--text-tertiary); margin-top: 1px; }
+
+.mini-list { display: flex; flex-direction: column; gap: 1px; margin: 0 calc(var(--sp-7) * -1); }
+.mini-row { display: flex; align-items: center; gap: var(--sp-5); padding: var(--sp-4) var(--sp-7); border-radius: var(--radius-sm); }
+.mini-row:hover { background: var(--bg-hover); cursor: pointer; }
+.mini-row-icon { width: 26px; height: 26px; border-radius: var(--radius-sm); background: var(--bg-surface-2); display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+.mini-row-main { flex: 1; min-width: 0; }
+.mini-row-title { font-size: var(--text-sm); font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini-row-sub { font-size: 11px; color: var(--text-tertiary); }
+.mini-row-meta { font-size: 10.5px; color: var(--text-tertiary); font-family: var(--font-mono); flex-shrink: 0; }
+.empty-mini { padding: var(--sp-7) 0; text-align: center; color: var(--text-tertiary); font-size: var(--text-xs); }
+
+.tag-weight-cloud { display: flex; flex-wrap: wrap; gap: var(--sp-5) var(--sp-6); align-content: flex-start; flex: 1; align-items: center; }
+.tag-weight-item { color: var(--text-secondary); border-radius: var(--radius-sm); padding: 2px 4px; }
+.tag-weight-item:hover { color: var(--accent); background: var(--bg-hover); cursor: pointer; }
+
+.category-bars { display: flex; flex-direction: column; gap: var(--sp-5); }
+.cat-bar-row { display: flex; align-items: center; gap: var(--sp-5); }
+.cat-bar-label { font-size: var(--text-xs); width: 84px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cat-bar-track { flex: 1; height: 7px; background: var(--bg-surface-3); border-radius: var(--radius-pill); overflow: hidden; }
+.cat-bar-fill { height: 100%; border-radius: var(--radius-pill); background: var(--accent); }
+.cat-bar-count { font-family: var(--font-mono); font-size: 11px; color: var(--text-tertiary); width: 22px; text-align: right; flex-shrink: 0; }
+
+.gauge-wrap { display: flex; align-items: center; gap: var(--sp-8); }
+.gauge-ring { flex-shrink: 0; }
+.gauge-info { flex: 1; }
+.gauge-value { font-family: var(--font-mono); font-size: var(--text-xl); font-weight: 700; }
+.gauge-caption { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; line-height: 1.5; }
+
+.streak-flames { display: flex; align-items: baseline; gap: var(--sp-5); }
+.streak-num { font-family: var(--font-mono); font-size: var(--text-2xl); font-weight: 700; }
+.streak-week { display: flex; gap: 5px; margin-top: var(--sp-6); }
+.streak-day { width: 100%; aspect-ratio: 1; border-radius: 5px; background: var(--bg-surface-3); }
+.streak-day.hit { background: var(--accent); }
+
+.attention-row { display: flex; align-items: flex-start; gap: var(--sp-5); padding: var(--sp-4) 0; border-bottom: 1px solid var(--border-subtle); }
+.attention-row:last-child { border-bottom: none; }
+.attention-icon { color: var(--brass); flex-shrink: 0; margin-top: 1px; }
+.attention-text { font-size: var(--text-xs); flex: 1; }
+.attention-text b { font-weight: 600; color: var(--text-primary); }
+
+.activity-item { display: flex; gap: var(--sp-5); padding: var(--sp-4) 0; }
+.activity-dot-col { display: flex; flex-direction: column; align-items: center; padding-top: 4px; }
+.activity-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+.activity-line { width: 1px; flex: 1; background: var(--border-subtle); margin-top: 3px; }
+.activity-item:last-child .activity-line { display: none; }
+.activity-text { font-size: var(--text-xs); padding-bottom: var(--sp-3); }
+.activity-text b { font-weight: 600; }
+.activity-time { color: var(--text-tertiary); font-size: 10.5px; margin-left: var(--sp-3); }
+
+/* ---------- Prompt list ---------- */
+.filter-bar { display: flex; align-items: center; gap: var(--sp-5); flex-wrap: wrap; }
+.sort-select { min-width: 150px; }
+.bulk-bar { display: flex; align-items: center; gap: var(--sp-5); padding: var(--sp-4) var(--sp-6); background: var(--accent-soft); border: 1px solid var(--accent-soft-border); border-radius: var(--radius-md); margin-bottom: var(--sp-6); }
+.bulk-bar span { font-size: var(--text-xs); font-weight: 600; color: var(--accent); }
+.bulk-bar-spacer { flex: 1; }
+
+.prompt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(252px, 1fr)); gap: var(--sp-6); }
+.prompt-card {
+  background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);
+  padding: var(--sp-6); display: flex; flex-direction: column; gap: var(--sp-5);
+  cursor: pointer; transition: border-color var(--dur-fast), box-shadow var(--dur-fast), transform var(--dur-fast);
+  position: relative; box-shadow: var(--shadow-xs);
+}
+.prompt-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.prompt-card.selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.prompt-card-top { display: flex; align-items: flex-start; gap: var(--sp-4); }
+.prompt-card-check { flex-shrink: 0; margin-top: 2px; }
+.prompt-card-icon { width: 30px; height: 30px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+.prompt-card-title { font-weight: 600; font-size: var(--text-sm); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.prompt-card-pin { color: var(--brass); flex-shrink: 0; }
+.prompt-card-desc { font-size: var(--text-xs); color: var(--text-tertiary); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: 2.6em; }
+.prompt-card-tags { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.prompt-card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: var(--sp-4); border-top: 1px solid var(--border-subtle); }
+.prompt-card-meta { display: flex; align-items: center; gap: var(--sp-4); font-size: 10.5px; color: var(--text-tertiary); font-family: var(--font-mono); }
+.prompt-card-quickcopy { opacity: 0; transition: opacity var(--dur-fast); }
+.prompt-card:hover .prompt-card-quickcopy { opacity: 1; }
+
+.prompt-list-view { display: flex; flex-direction: column; gap: 1px; background: var(--border-subtle); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); overflow: hidden; }
+.prompt-list-row { display: flex; align-items: center; gap: var(--sp-6); padding: var(--sp-5) var(--sp-6); background: var(--bg-surface); cursor: pointer; }
+.prompt-list-row:hover { background: var(--bg-hover); }
+.prompt-list-row.selected { background: var(--bg-selected); }
+.prompt-list-title { font-weight: 600; font-size: var(--text-sm); }
+.prompt-list-row-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--sp-6); }
+.prompt-list-icon { width: 28px; height: 28px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: 13px; flex-shrink: 0; }
+
+/* ---------- Editor ---------- */
+.editor-shell { display: flex; height: 100%; min-height: 0; }
+.editor-main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg-surface); }
+.editor-topbar { display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-5) var(--sp-7); border-bottom: 1px solid var(--border-subtle); flex-shrink: 0; }
+.editor-title-input { flex: 1; font-size: var(--text-xl); font-weight: 700; border: none; background: transparent; outline: none; letter-spacing: -.2px; padding: var(--sp-3) 0; }
+.editor-title-input::placeholder { color: var(--text-tertiary); font-weight: 700; }
+.editor-toolbar { display: flex; align-items: center; gap: 1px; padding: var(--sp-4) var(--sp-7); border-bottom: 1px solid var(--border-subtle); flex-wrap: wrap; flex-shrink: 0; background: var(--bg-surface-2); }
+.editor-toolbar-sep { width: 1px; height: 20px; background: var(--border-default); margin: 0 var(--sp-4); }
+.editor-body-scroll { flex: 1; overflow-y: auto; padding: var(--sp-9); }
+.editor-content {
+  font-family: var(--font-mono); font-size: var(--text-md); line-height: 1.75; color: var(--text-primary);
+  outline: none; max-width: 760px; min-height: 200px;
+}
+.editor-content:empty::before { content: attr(data-placeholder); color: var(--text-tertiary); }
+.editor-content h1 { font-size: 1.5em; font-weight: 700; margin: .6em 0 .3em; font-family: var(--font-ui); }
+.editor-content h2 { font-size: 1.25em; font-weight: 700; margin: .6em 0 .3em; font-family: var(--font-ui); }
+.editor-content h3 { font-size: 1.1em; font-weight: 700; margin: .6em 0 .3em; font-family: var(--font-ui); }
+.editor-content p { margin: 0 0 .7em; }
+.editor-content ul, .editor-content ol { margin: 0 0 .7em; padding-left: 1.4em; list-style: revert; }
+.editor-content blockquote { margin: 0 0 .7em; padding: var(--sp-4) var(--sp-6); border-left: 3px solid var(--accent); background: var(--accent-soft); color: var(--text-secondary); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.editor-content pre { margin: 0 0 .7em; padding: var(--sp-6); background: var(--bg-surface-3); border-radius: var(--radius-sm); overflow-x: auto; border: 1px solid var(--border-subtle); }
+.editor-content code { background: var(--bg-surface-3); padding: 1px 5px; border-radius: 4px; font-size: .92em; }
+.editor-content pre code { background: none; padding: 0; }
+.editor-content a { color: var(--accent); text-decoration: underline; }
+.editor-content hr { border: none; border-top: 1px solid var(--border-default); margin: 1em 0; }
+.editor-content table { border-collapse: collapse; margin: 0 0 .7em; width: 100%; }
+.editor-content td, .editor-content th { border: 1px solid var(--border-default); padding: var(--sp-3) var(--sp-5); font-size: .92em; }
+.editor-content th { background: var(--bg-surface-2); font-family: var(--font-ui); }
+.editor-content .task-item { display: flex; align-items: flex-start; gap: var(--sp-4); margin-bottom: .3em; list-style: none; }
+.editor-content .task-item input { margin-top: 5px; }
+.var-token { background: var(--accent-soft); color: var(--accent); border-radius: 4px; padding: 0 3px; font-weight: 600; }
+
+.editor-footer { display: flex; align-items: center; gap: var(--sp-7); padding: var(--sp-4) var(--sp-9); border-top: 1px solid var(--border-subtle); font-size: 11px; color: var(--text-tertiary); font-family: var(--font-mono); flex-shrink: 0; }
+.autosave-indicator { display: flex; align-items: center; gap: var(--sp-3); font-family: var(--font-ui); }
+
+/* Context panel */
+.context-panel { width: var(--context-w); flex-shrink: 0; background: var(--bg-surface); border-left: 1px solid var(--border-subtle); display: flex; flex-direction: column; overflow: hidden; }
+.context-tabs { display: flex; border-bottom: 1px solid var(--border-subtle); flex-shrink: 0; padding: 0 var(--sp-5); }
+.context-tab { padding: var(--sp-6) var(--sp-5); font-size: var(--text-xs); font-weight: 600; color: var(--text-tertiary); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.context-tab.active { color: var(--accent); border-color: var(--accent); }
+.context-scroll { flex: 1; overflow-y: auto; padding: var(--sp-7); }
+.context-group { margin-bottom: var(--sp-8); }
+.context-group-title { font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: var(--sp-5); }
+.context-stat-row { display: flex; justify-content: space-between; padding: var(--sp-3) 0; font-size: var(--text-xs); }
+.context-stat-row span:last-child { font-family: var(--font-mono); font-weight: 600; }
+.swatch-row { display: flex; flex-wrap: wrap; gap: var(--sp-4); }
+.swatch { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; position: relative; }
+.swatch.selected { border-color: var(--text-primary); }
+.swatch.selected::after { content: '✓'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 11px; }
+.icon-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; max-height: 180px; overflow-y: auto; }
+.icon-grid-item { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); font-size: 15px; }
+.icon-grid-item:hover { background: var(--bg-hover); }
+.icon-grid-item.selected { background: var(--bg-selected); }
+
+/* Version ledger — signature element */
+.ledger { position: relative; padding-left: 22px; }
+.ledger::before { content: ''; position: absolute; left: 8px; top: 6px; bottom: 6px; width: 1px; background: var(--border-default); }
+.ledger-entry { position: relative; padding-bottom: var(--sp-8); cursor: pointer; }
+.ledger-entry:last-child { padding-bottom: 0; }
+.ledger-stamp {
+  position: absolute; left: -22px; top: 0; width: 17px; height: 17px; border-radius: 50%;
+  background: var(--bg-surface); border: 2px solid var(--border-strong);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-mono); font-size: 8px; font-weight: 700; color: var(--text-tertiary);
+  transition: all var(--dur-fast) var(--ease);
+}
+.ledger-entry.current .ledger-stamp { background: var(--accent); border-color: var(--accent); color: #fff; }
+.ledger-entry:hover .ledger-stamp { border-color: var(--accent); color: var(--accent); }
+.ledger-entry.current:hover .ledger-stamp { color: #fff; }
+.ledger-body { padding-top: 1px; }
+.ledger-title { font-size: var(--text-xs); font-weight: 600; display: flex; align-items: center; gap: var(--sp-3); }
+.ledger-time { font-size: 10.5px; color: var(--text-tertiary); margin-top: 1px; }
+.ledger-meta { font-size: 10.5px; color: var(--text-tertiary); font-family: var(--font-mono); margin-top: 2px; }
+.ledger-actions { display: flex; gap: var(--sp-3); margin-top: var(--sp-4); }
+
+.diff-view { font-family: var(--font-mono); font-size: var(--text-xs); line-height: 1.7; padding: var(--sp-6); background: var(--bg-surface-2); border-radius: var(--radius-md); border: 1px solid var(--border-subtle); white-space: pre-wrap; word-break: break-word; }
+.diff-add { background: var(--success-soft); color: var(--moss); text-decoration: none; border-radius: 2px; }
+.diff-del { background: var(--danger-soft); color: var(--clay); text-decoration: line-through; border-radius: 2px; }
+
+/* Variables panel */
+.var-row { display: flex; align-items: center; gap: var(--sp-5); padding: var(--sp-3) 0; }
+.var-chip-name { font-family: var(--font-mono); font-size: 11px; background: var(--bg-surface-3); padding: 2px 6px; border-radius: var(--radius-sm); flex-shrink: 0; }
+
+/* ---------- Modals ---------- */
+.modal-backdrop { position: fixed; inset: 0; background: var(--bg-overlay); z-index: var(--z-modal-backdrop); display: flex; align-items: center; justify-content: center; padding: var(--sp-9); animation: fade-in var(--dur-base) var(--ease); }
+.modal {
+  background: var(--bg-surface); border-radius: var(--radius-xl); box-shadow: var(--shadow-lg);
+  width: 100%; max-width: 480px; max-height: 85vh; display: flex; flex-direction: column;
+  animation: modal-in var(--dur-base) var(--ease); border: 1px solid var(--border-subtle);
+}
+.modal.wide { max-width: 680px; }
+.modal.narrow { max-width: 380px; }
+@keyframes fade-in { from { opacity: 0; } }
+@keyframes modal-in { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+.modal-header { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-7) var(--sp-8); border-bottom: 1px solid var(--border-subtle); flex-shrink: 0; }
+.modal-title { font-size: var(--text-lg); font-weight: 700; letter-spacing: -.2px; }
+.modal-body { padding: var(--sp-8); overflow-y: auto; display: flex; flex-direction: column; gap: var(--sp-7); }
+.modal-footer { display: flex; align-items: center; justify-content: flex-end; gap: var(--sp-5); padding: var(--sp-6) var(--sp-8); border-top: 1px solid var(--border-subtle); flex-shrink: 0; }
+.modal-footer.spread { justify-content: space-between; }
+
+/* Command palette */
+.palette-backdrop { position: fixed; inset: 0; background: var(--bg-overlay); z-index: var(--z-palette); display: flex; align-items: flex-start; justify-content: center; padding-top: 12vh; }
+.palette { width: 100%; max-width: 560px; background: var(--bg-surface); border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); overflow: hidden; animation: modal-in var(--dur-fast) var(--ease); border: 1px solid var(--border-default); }
+.palette-input-row { display: flex; align-items: center; gap: var(--sp-6); padding: var(--sp-7) var(--sp-8); border-bottom: 1px solid var(--border-subtle); }
+.palette-input { flex: 1; border: none; background: none; outline: none; font-size: var(--text-md); }
+.palette-input::placeholder { color: var(--text-tertiary); }
+.palette-results { max-height: 400px; overflow-y: auto; padding: var(--sp-5); }
+.palette-group-label { font-size: 10.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--text-tertiary); padding: var(--sp-5) var(--sp-5) var(--sp-3); }
+.palette-item { display: flex; align-items: center; gap: var(--sp-6); padding: var(--sp-5); border-radius: var(--radius-md); cursor: pointer; }
+.palette-item.highlighted, .palette-item:hover { background: var(--bg-selected); }
+.palette-item-icon { width: 28px; height: 28px; border-radius: var(--radius-sm); background: var(--bg-surface-2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 13px; }
+.palette-item-main { flex: 1; min-width: 0; }
+.palette-item-title { font-size: var(--text-sm); font-weight: 500; }
+.palette-item-sub { font-size: 11px; color: var(--text-tertiary); }
+.palette-item-kbd { font-family: var(--font-mono); font-size: 10px; color: var(--text-tertiary); }
+.palette-empty { padding: var(--sp-11) var(--sp-8); text-align: center; color: var(--text-tertiary); font-size: var(--text-sm); }
+.palette-footer { display: flex; gap: var(--sp-7); padding: var(--sp-5) var(--sp-8); border-top: 1px solid var(--border-subtle); font-size: 10.5px; color: var(--text-tertiary); }
+.palette-footer span { display: flex; align-items: center; gap: var(--sp-3); }
+
+/* Context menu */
+.ctx-menu { position: fixed; z-index: var(--z-ctxmenu); background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); padding: var(--sp-3); min-width: 190px; animation: modal-in var(--dur-fast) var(--ease); }
+.ctx-item { display: flex; align-items: center; gap: var(--sp-5); padding: var(--sp-4) var(--sp-5); border-radius: var(--radius-sm); font-size: var(--text-sm); width: 100%; text-align: left; color: var(--text-primary); }
+.ctx-item:hover { background: var(--bg-hover); }
+.ctx-item.danger { color: var(--danger); }
+.ctx-item.danger:hover { background: var(--danger-soft); }
+.ctx-sep { height: 1px; background: var(--border-subtle); margin: var(--sp-3) var(--sp-3); }
+
+/* Toasts */
+.toast-stack { position: fixed; bottom: var(--sp-9); left: 50%; transform: translateX(-50%); z-index: var(--z-toast); display: flex; flex-direction: column-reverse; gap: var(--sp-4); align-items: center; }
+.toast { display: flex; align-items: center; gap: var(--sp-5); padding: var(--sp-5) var(--sp-7); background: var(--ink); color: var(--paper); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); font-size: var(--text-sm); animation: toast-in var(--dur-base) var(--ease); }
+[data-theme="dark"] .toast { background: var(--bg-surface-3); border: 1px solid var(--border-default); }
+.toast.success .toast-dot { background: #6BCB9E; }
+.toast.error .toast-dot { background: #E8917E; }
+.toast-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--quill-dim); flex-shrink: 0; }
+.toast-action { font-weight: 700; text-decoration: underline; flex-shrink: 0; }
+@keyframes toast-in { from { opacity: 0; transform: translateY(10px); } }
+
+/* Onboarding callout */
+.onboard-banner { display: flex; align-items: center; gap: var(--sp-7); padding: var(--sp-6) var(--sp-7); background: var(--accent-soft); border: 1px solid var(--accent-soft-border); border-radius: var(--radius-lg); margin-bottom: var(--sp-8); }
+.onboard-banner-icon { font-size: 20px; flex-shrink: 0; }
+.onboard-banner-text { flex: 1; font-size: var(--text-xs); color: var(--text-secondary); }
+.onboard-banner-text b { color: var(--text-primary); }
+
+/* Scrollbars */
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+*::-webkit-scrollbar { width: 9px; height: 9px; }
+*::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: var(--radius-pill); border: 2px solid var(--bg-surface); background-clip: padding-box; }
+*::-webkit-scrollbar-track { background: transparent; }
+
+/* Keyboard shortcuts modal */
+.kbd-row { display: flex; align-items: center; justify-content: space-between; padding: var(--sp-4) 0; font-size: var(--text-sm); }
+.kbd-combo { display: flex; gap: var(--sp-3); }
+.kbd-key { font-family: var(--font-mono); font-size: var(--text-xs); background: var(--bg-surface-2); border: 1px solid var(--border-default); border-bottom-width: 2px; padding: 2px 7px; border-radius: 5px; }
+
+/* Drag ghost helper */
+.drag-ghost { opacity: .5; }
+
+/* Variable fill preview */
+.var-preview { font-family: var(--font-mono); font-size: var(--text-sm); background: var(--bg-surface-2); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: var(--sp-6); max-height: 220px; overflow-y: auto; white-space: pre-wrap; line-height: 1.7; }
+
+/* Focus / Zen mode */
+.zen #app > .topbar, .zen .sidebar, .zen .context-panel, .zen .statusbar, .zen .editor-toolbar, .zen .fab { display: none !important; }
+.zen .body-row { height: 100vh; }
+.zen .editor-body-scroll { padding: var(--sp-14) var(--sp-9); }
+.zen .editor-content { max-width: 720px; margin: 0 auto; }
+.zen-exit-hint { position: fixed; top: var(--sp-7); right: var(--sp-7); z-index: var(--z-fab); }
+
+/* Checklist widget */
+.checklist-row { display: flex; align-items: flex-start; gap: var(--sp-5); padding: var(--sp-3) 0; font-size: var(--text-xs); }
+.checklist-icon { flex-shrink: 0; margin-top: 1px; }
+.checklist-icon.pass { color: var(--moss); }
+.checklist-icon.warn { color: var(--brass); }
+
+/* Responsive collapse of context panel/sidebar on small windows */
+@media (max-width: 980px) {
+  .context-panel { position: absolute; right: 0; top: 0; bottom: 0; box-shadow: var(--shadow-lg); }
+}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">PS</div>
+      <span class="brand-name">Prompt Space</span>
+    </div>
+    <button class="ws-switcher-btn" id="wsSwitcherBtn">
+      <span class="ws-icon-badge" id="wsIconBadge">✨</span>
+      <span class="ws-name" id="wsName">Personal</span>
+      <span class="ws-chevron">▾</span>
+    </button>
+    <button class="global-search" id="globalSearchBtn">
+      <span style="display:flex;color:var(--text-tertiary);"></span>
+      <span>Search prompts, folders, tags…</span>
+      <span class="kbd-hint">⌘K</span>
+    </button>
+    <div class="topbar-spacer"></div>
+    <div class="topbar-actions">
+      <button class="btn btn-primary" id="newPromptTopBtn">＋ New Prompt</button>
+      <button class="icon-btn" id="themeToggleBtn" title="Toggle theme"><span id="themeToggleIcon"></span></button>
+      <button class="icon-btn" id="settingsBtn" title="Settings"></button>
+    </div>
+  </div>
+
+  <div class="body-row">
+    <div class="sidebar" id="sidebar"></div>
+    <div class="main">
+      <div class="main-header" id="mainHeader"></div>
+      <div class="main-toolbar" id="mainToolbar"></div>
+      <div class="main-scroll" id="mainScroll"></div>
+      <button class="fab" id="fab" title="New prompt">＋</button>
+    </div>
+    <div class="context-panel" id="contextPanel" style="display:none;"></div>
+  </div>
+
+  <div class="statusbar">
+    <div class="statusbar-group">
+      <span id="statusWorkspace">Personal · 0 prompts</span>
+    </div>
+    <div class="statusbar-group">
+      <span class="statusbar-dot" id="saveDot"></span>
+      <span id="saveLabel">All changes saved</span>
+    </div>
+    <div class="statusbar-group">
+      <span id="statusBackend">—</span>
+      <span>·</span>
+      <span id="statusStorage">0 KB of 5 MB</span>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toastStack"></div>
+
+<script>
+/* ===================================================================
+   PROMPT SPACE — APPLICATION LOGIC
+   Vanilla JS. No frameworks, no external dependencies, works offline.
+   =================================================================== */
+
+/* ---------------------------------------------------------------
+   CONSTANTS
+   --------------------------------------------------------------- */
+const APP_VERSION = '1.0.0';
+const DB_KEY = 'promptspace_db_v1';
+const TRASH_RETENTION_DAYS_DEFAULT = 30;
+const MAX_VERSIONS_PER_PROMPT = 50;
+const MAX_ACTIVITY_LOG = 200;
+const MAX_SEARCH_HISTORY = 12;
+
+const ICON_OPTIONS = [
+  '📁','📂','🗂️','📌','⭐','✨','💡','🧠','📝','✍️','📋','📄','🔖','🏷️','🗒️','📚',
+  '💻','⌨️','🖥️','🧩','⚙️','🔧','🛠️','🔬','🧪','🔭','🛰️','📡','🌐','🔗','🗃️','🧮',
+  '🎨','🖌️','🎭','🎬','🎮','🎯','🎲','🎼','🎧','📷','📽️','🖼️','✂️','🪄','🧵','🖇️',
+  '📈','📊','💼','🏢','🏦','💰','📢','📣','🤝','🧾','📅','⏱️','🚀','🛫','🧭','🗺️',
+  '🌱','🌳','🍀','🌊','🔥','⚡','❄️','🌙','☀️','🌈','🪐','🧊','🧱','🏗️','🏛️','🎓',
+  '📖','📕','📗','📘','📙','🔍','🔎','💬','🗨️','📮','✉️','🧑‍💻','🤖','👤','🫂','🧑‍🎨'
+];
+
+const COLOR_OPTIONS = [
+  '#3457D5', '#6E56CF', '#2E86AB', '#3F7A5E', '#5A8F3C', '#AB7A2E',
+  '#B5503E', '#C24D6B', '#8A5A44', '#565D68', '#14171C', '#0E7C86',
+  '#7A4FBF', '#B03A6B', '#4F772D', '#BF7B2E'
+];
+
+const DEFAULT_CATEGORIES = [
+  'Writing', 'Coding', 'Marketing', 'Business', 'Research',
+  'Education', 'Creative', 'Data & Analytics', 'Support', 'Personal', 'Productivity', 'Other'
+];
+
+const TARGET_MODEL_OPTIONS = ['Claude', 'GPT', 'Gemini', 'Llama', 'Midjourney', 'Other / Any'];
+
+const DIFFICULTY_LEVELS = [
+  { id: 'beginner', label: 'Beginner' },
+  { id: 'intermediate', label: 'Intermediate' },
+  { id: 'advanced', label: 'Advanced' },
+  { id: 'expert', label: 'Expert' }
+];
+
+const PRIORITY_LEVELS = [
+  { id: 'low', label: 'Low' },
+  { id: 'medium', label: 'Medium' },
+  { id: 'high', label: 'High' },
+  { id: 'critical', label: 'Critical' }
+];
+
+const STATUS_LEVELS = [
+  { id: 'draft', label: 'Draft' },
+  { id: 'active', label: 'Active' },
+  { id: 'review', label: 'Needs Review' },
+  { id: 'archived', label: 'Archived' }
+];
+
+const PROMPT_FRAMEWORKS = {
+  role_task_context: {
+    label: 'Role · Task · Context · Format',
+    html: '<p><strong>Role:</strong> You are a ___.</p><p><strong>Task:</strong> ___</p><p><strong>Context:</strong> ___</p><p><strong>Constraints:</strong> ___</p><p><strong>Output format:</strong> ___</p>'
+  },
+  chain_of_thought: {
+    label: 'Chain-of-Thought',
+    html: '<p><strong>Task:</strong> ___</p><p><strong>Think step by step before answering:</strong></p><ol><li>___</li><li>___</li><li>___</li></ol><p><strong>Then give your final answer as:</strong> ___</p>'
+  },
+  few_shot: {
+    label: 'Few-Shot Examples',
+    html: '<p><strong>Instructions:</strong> ___</p><p><strong>Example 1</strong><br>Input: ___<br>Output: ___</p><p><strong>Example 2</strong><br>Input: ___<br>Output: ___</p><p><strong>Now do the same for:</strong><br>Input: {{input}}</p>'
+  }
+};
+
+const WORKSPACE_ICON_DEFAULT = '✨';
+const WORKSPACE_COLOR_DEFAULT = '#3457D5';
+const FOLDER_ICON_DEFAULT = '📁';
+const FOLDER_COLOR_DEFAULT = '#565D68';
+
+/* ---------------------------------------------------------------
+   UTILITIES
+   --------------------------------------------------------------- */
+const Utils = (() => {
+  function uid(prefix) {
+    const rnd = (typeof crypto !== 'undefined' && crypto.randomUUID)
+      ? crypto.randomUUID().replace(/-/g, '').slice(0, 12)
+      : Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    return (prefix ? prefix + '_' : '') + rnd;
+  }
+
+  function escapeHtml(str) {
+    if (str == null) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // Minimal allow-list HTML sanitizer for editor content (defends against
+  // stray script tags or event-handler attributes, e.g. from an imported backup).
+  const ALLOWED_TAGS = new Set(['P','BR','STRONG','B','EM','I','U','H1','H2','H3','UL','OL','LI',
+    'BLOCKQUOTE','PRE','CODE','A','HR','TABLE','THEAD','TBODY','TR','TD','TH','SPAN','INPUT','MARK']);
+  function sanitizeHtml(html) {
+    if (!html) return '';
+    const tpl = document.createElement('template');
+    tpl.innerHTML = html;
+    const walk = (node) => {
+      [...node.childNodes].forEach(child => {
+        if (child.nodeType === 1) {
+          if (!ALLOWED_TAGS.has(child.tagName)) {
+            const text = document.createTextNode(child.textContent || '');
+            child.replaceWith(text);
+            return;
+          }
+          [...child.attributes].forEach(attr => {
+            const n = attr.name.toLowerCase();
+            const allowedAttr = (n === 'href' || n === 'class' || n === 'type' ||
+              (n === 'checked' && child.tagName === 'INPUT') || (n === 'disabled' && child.tagName === 'INPUT'));
+            if (!allowedAttr) child.removeAttribute(attr.name);
+            if (n === 'href' && /^\s*javascript:/i.test(attr.value)) child.removeAttribute('href');
+          });
+          walk(child);
+        } else if (child.nodeType === 8) {
+          child.remove();
+        }
+      });
+    };
+    walk(tpl.content);
+    return tpl.innerHTML;
+  }
+
+  function stripHtml(html) {
+    const tpl = document.createElement('template');
+    tpl.innerHTML = html || '';
+    return (tpl.content.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function wordCount(html) {
+    const t = stripHtml(html);
+    if (!t) return 0;
+    return t.split(/\s+/).filter(Boolean).length;
+  }
+
+  function charCount(html) {
+    return stripHtml(html).length;
+  }
+
+  function readingTime(html) {
+    const words = wordCount(html);
+    const mins = Math.max(1, Math.round(words / 200));
+    return mins;
+  }
+
+  function debounce(fn, wait) {
+    let t = null;
+    return function (...args) {
+      clearTimeout(t);
+      t = setTimeout(() => fn.apply(this, args), wait);
+    };
+  }
+
+  function formatDate(ts) {
+    if (!ts) return '';
+    const d = new Date(ts);
+    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  function formatDateTime(ts) {
+    if (!ts) return '';
+    const d = new Date(ts);
+    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' at ' +
+      d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  }
+
+  function relativeTime(ts) {
+    if (!ts) return '';
+    const diff = Date.now() - ts;
+    const sec = Math.floor(diff / 1000);
+    if (sec < 10) return 'just now';
+    if (sec < 60) return sec + 's ago';
+    const min = Math.floor(sec / 60);
+    if (min < 60) return min + (min === 1 ? ' minute ago' : ' minutes ago');
+    const hr = Math.floor(min / 60);
+    if (hr < 24) return hr + (hr === 1 ? ' hour ago' : ' hours ago');
+    const day = Math.floor(hr / 24);
+    if (day < 7) return day + (day === 1 ? ' day ago' : ' days ago');
+    const wk = Math.floor(day / 7);
+    if (wk < 5) return wk + (wk === 1 ? ' week ago' : ' weeks ago');
+    return formatDate(ts);
+  }
+
+  function isSameCalendarDay(a, b) {
+    const da = new Date(a), db = new Date(b);
+    return da.getFullYear() === db.getFullYear() && da.getMonth() === db.getMonth() && da.getDate() === db.getDate();
+  }
+
+  // Detect {{variable}} or {{variable:default text}} tokens in plain text
+  function extractVariables(html) {
+    const text = stripHtml(html);
+    const re = /\{\{\s*([a-zA-Z0-9_ ]+?)\s*(?::([^}]*))?\}\}/g;
+    const found = new Map();
+    let m;
+    while ((m = re.exec(text))) {
+      const name = m[1].trim();
+      if (name && !found.has(name)) found.set(name, (m[2] || '').trim());
+    }
+    return [...found.entries()].map(([name, def]) => ({ name, default: def }));
+  }
+
+  function compileTemplate(html, values) {
+    const text = stripHtml(html);
+    return text.replace(/\{\{\s*([a-zA-Z0-9_ ]+?)\s*(?::([^}]*))?\}\}/g, (whole, name, def) => {
+      const key = name.trim();
+      const v = values && values[key] != null && values[key] !== '' ? values[key] : (def || '').trim();
+      return v || whole;
+    });
+  }
+
+  // Word-level LCS diff -> array of {type:'equal'|'add'|'del', text}
+  function diffWords(oldText, newText) {
+    const a = (oldText || '').split(/(\s+)/).filter(x => x !== '');
+    const b = (newText || '').split(/(\s+)/).filter(x => x !== '');
+    if (a.length > 4000 || b.length > 4000) {
+      return oldText === newText
+        ? [{ type: 'equal', text: newText }]
+        : [{ type: 'del', text: oldText }, { type: 'add', text: newText }];
+    }
+    const n = a.length, m = b.length;
+    const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+    for (let i = n - 1; i >= 0; i--) {
+      for (let j = m - 1; j >= 0; j--) {
+        dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+      }
+    }
+    const out = [];
+    let i = 0, j = 0;
+    const push = (type, text) => {
+      if (out.length && out[out.length - 1].type === type) out[out.length - 1].text += text;
+      else out.push({ type, text });
+    };
+    while (i < n && j < m) {
+      if (a[i] === b[j]) { push('equal', a[i]); i++; j++; }
+      else if (dp[i + 1][j] >= dp[i][j + 1]) { push('del', a[i]); i++; }
+      else { push('add', b[j]); j++; }
+    }
+    while (i < n) { push('del', a[i]); i++; }
+    while (j < m) { push('add', b[j]); j++; }
+    return out;
+  }
+
+  // Lightweight fuzzy match: substring scoring always; subsequence ("fzf-style")
+  // scoring only for short strings like titles/tags/names. Long prose (full
+  // prompt content) uses substring-only matching — otherwise a short query
+  // almost always "fuzzy matches" somewhere in a long paragraph by chance,
+  // which makes search feel noisy instead of precise.
+  const FUZZY_SUBSEQUENCE_MAX_LEN = 80;
+  function fuzzyScore(query, target) {
+    if (!query) return 0;
+    query = query.toLowerCase();
+    target = (target || '').toLowerCase();
+    if (target.includes(query)) return 100 - (target.indexOf(query)) * 0.5 + Math.min(query.length * 2, 20);
+    if (target.length > FUZZY_SUBSEQUENCE_MAX_LEN) return -1;
+    let qi = 0, score = 0;
+    for (let i = 0; i < target.length && qi < query.length; i++) {
+      if (target[i] === query[qi]) { score += 1; qi++; }
+    }
+    return qi === query.length ? score : -1;
+  }
+
+  function bytesOf(str) {
+    return new Blob([str || '']).size;
+  }
+
+  function formatBytes(n) {
+    if (n < 1024) return n + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+    return (n / (1024 * 1024)).toFixed(2) + ' MB';
+  }
+
+  function download(filename, text, mime) {
+    const blob = new Blob([text], { type: mime || 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
+
+  return {
+    uid, escapeHtml, sanitizeHtml, stripHtml, wordCount, charCount, readingTime,
+    debounce, formatDate, formatDateTime, relativeTime, isSameCalendarDay,
+    extractVariables, compileTemplate, diffWords, fuzzyScore, bytesOf, formatBytes,
+    download, clamp
+  };
+})();
+
+/* ---------------------------------------------------------------
+   STORAGE ADAPTER
+   Tries, in order: (1) window.storage — the host-provided persistence
+   API available when this file is previewed inside a Claude.ai artifact,
+   (2) localStorage — what actually persists when this file is opened
+   directly in a browser or self-hosted (the normal way this app is meant
+   to be used), (3) an in-memory object as a last-resort fallback so the
+   app never crashes even in a locked-down context — it just won't
+   remember things after a reload, and the status bar says so.
+   --------------------------------------------------------------- */
+const StorageAdapter = (() => {
+  let backend = 'memory';
+  let memoryStore = {};
+
+  async function detectBackend() {
+    if (typeof window !== 'undefined' && window.storage && typeof window.storage.set === 'function') {
+      try {
+        const testKey = '__ps_probe__';
+        await window.storage.set(testKey, 'ok', false);
+        const res = await window.storage.get(testKey, false);
+        if (res && res.value === 'ok') {
+          window.storage.delete(testKey, false).catch(() => {});
+          backend = 'windowStorage';
+          return;
+        }
+      } catch (e) { /* fall through */ }
+    }
+    try {
+      const testKey = '__ps_probe__';
+      window.localStorage.setItem(testKey, 'ok');
+      const v = window.localStorage.getItem(testKey);
+      window.localStorage.removeItem(testKey);
+      if (v === 'ok') { backend = 'localStorage'; return; }
+    } catch (e) { /* fall through */ }
+    backend = 'memory';
+  }
+
+  async function load() {
+    await detectBackend();
+    try {
+      if (backend === 'windowStorage') {
+        const res = await window.storage.get(DB_KEY, false);
+        return res && res.value ? JSON.parse(res.value) : null;
+      } else if (backend === 'localStorage') {
+        const raw = window.localStorage.getItem(DB_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } else {
+        return memoryStore[DB_KEY] ? JSON.parse(memoryStore[DB_KEY]) : null;
+      }
+    } catch (e) {
+      console.error('[PromptSpace] load failed', e);
+      return null;
+    }
+  }
+
+  async function save(data) {
+    let json;
+    try { json = JSON.stringify(data); } catch (e) { console.error('[PromptSpace] serialize failed', e); return false; }
+    try {
+      if (backend === 'windowStorage') {
+        await window.storage.set(DB_KEY, json, false);
+      } else if (backend === 'localStorage') {
+        window.localStorage.setItem(DB_KEY, json);
+      } else {
+        memoryStore[DB_KEY] = json;
+      }
+      return true;
+    } catch (e) {
+      console.error('[PromptSpace] save failed, falling back to memory', e);
+      backend = 'memory';
+      memoryStore[DB_KEY] = json;
+      return true;
+    }
+  }
+
+  function getBackend() { return backend; }
+  function getBackendLabel() {
+    if (backend === 'windowStorage') return 'Synced to this preview';
+    if (backend === 'localStorage') return 'Saved in this browser';
+    return 'Temporary — not saved';
+  }
+  function approxBytes(data) {
+    try { return Utils.bytesOf(JSON.stringify(data)); } catch (e) { return 0; }
+  }
+
+  return { load, save, getBackend, getBackendLabel, approxBytes };
+})();
+
+/* ---------------------------------------------------------------
+   DATA MODEL
+   --------------------------------------------------------------- */
+let DB = null;          // the whole app state, persisted as one blob
+let saveTimer = null;
+let saveIndicatorTimer = null;
+
+function makeDefaultDB() {
+  const now = Date.now();
+  const wsId = Utils.uid('ws');
+  const folderId = Utils.uid('fd');
+  return {
+    schemaVersion: 1,
+    workspaces: [
+      { id: wsId, name: 'Personal', icon: WORKSPACE_ICON_DEFAULT, color: WORKSPACE_COLOR_DEFAULT, createdAt: now, categories: [] }
+    ],
+    folders: [
+      { id: folderId, workspaceId: wsId, parentId: null, name: 'General', icon: FOLDER_ICON_DEFAULT, color: FOLDER_COLOR_DEFAULT,
+        pinned: false, favorite: false, archived: false, order: 0, createdAt: now, updatedAt: now }
+    ],
+    prompts: [],
+    versions: [],
+    trash: [],           // trashed prompts: { ...prompt, deletedAt }
+    activityLog: [],
+    searchHistory: [],
+    settings: {
+      theme: 'light',
+      accent: 'quill',
+      sidebarCollapsed: false,
+      contextPanelCollapsed: false,
+      defaultView: 'grid',
+      trashRetentionDays: TRASH_RETENTION_DAYS_DEFAULT,
+      onboardingDismissed: false
+    },
+    currentWorkspaceId: wsId,
+    lastOpenedFolderId: folderId
+  };
+}
+
+function createWorkspace(name, icon, color) {
+  const now = Date.now();
+  return { id: Utils.uid('ws'), name: name || 'New Workspace', icon: icon || WORKSPACE_ICON_DEFAULT, color: color || WORKSPACE_COLOR_DEFAULT, createdAt: now, categories: [] };
+}
+
+function createFolder(workspaceId, parentId, name, icon, color) {
+  const now = Date.now();
+  const siblings = DB.folders.filter(f => f.workspaceId === workspaceId && f.parentId === (parentId || null));
+  return {
+    id: Utils.uid('fd'), workspaceId, parentId: parentId || null,
+    name: name || 'New Folder', icon: icon || FOLDER_ICON_DEFAULT, color: color || FOLDER_COLOR_DEFAULT,
+    pinned: false, favorite: false, archived: false, order: siblings.length, createdAt: now, updatedAt: now
+  };
+}
+
+function createPrompt(workspaceId, folderId, overrides) {
+  const now = Date.now();
+  const base = {
+    id: Utils.uid('pr'), workspaceId, folderId,
+    title: 'Untitled Prompt', content: '', description: '',
+    categoryId: null, tags: [], targetModels: [],
+    notes: '',
+    favorite: false, pinned: false, archived: false,
+    createdAt: now, updatedAt: now, lastOpenedAt: now,
+    copyCount: 0, editCount: 0,
+    difficulty: 'intermediate', priority: 'medium', status: 'draft',
+    version: 1, color: null, icon: null
+  };
+  return Object.assign(base, overrides || {});
+}
+
+function createVersionSnapshot(prompt, label) {
+  return {
+    id: Utils.uid('vr'), promptId: prompt.id, content: prompt.content, title: prompt.title,
+    versionNumber: prompt.version, createdAt: Date.now(), label: label || null,
+    wordCount: Utils.wordCount(prompt.content), charCount: Utils.charCount(prompt.content)
+  };
+}
+
+function logActivity(type, promptId, promptTitle) {
+  DB.activityLog.unshift({ id: Utils.uid('ac'), type, promptId, promptTitle, timestamp: Date.now() });
+  if (DB.activityLog.length > MAX_ACTIVITY_LOG) DB.activityLog.length = MAX_ACTIVITY_LOG;
+}
+
+function scheduleSave() {
+  clearTimeout(saveTimer);
+  setSaveIndicator('saving');
+  saveTimer = setTimeout(async () => {
+    await StorageAdapter.save(DB);
+    setSaveIndicator('saved');
+  }, 500);
+}
+
+function setSaveIndicator(state) {
+  const dot = document.getElementById('saveDot');
+  const label = document.getElementById('saveLabel');
+  if (!dot || !label) return;
+  clearTimeout(saveIndicatorTimer);
+  if (state === 'saving') {
+    dot.classList.add('saving');
+    label.textContent = 'Saving…';
+  } else {
+    dot.classList.remove('saving');
+    label.textContent = 'All changes saved';
+  }
+}
+
+async function initDB() {
+  const loaded = await StorageAdapter.load();
+  DB = loaded || makeDefaultDB();
+  if (!DB.trash) DB.trash = [];
+  if (!DB.activityLog) DB.activityLog = [];
+  if (!DB.searchHistory) DB.searchHistory = [];
+  if (!DB.settings) DB.settings = makeDefaultDB().settings;
+  purgeExpiredTrash();
+}
+
+function purgeExpiredTrash() {
+  const days = (DB.settings && DB.settings.trashRetentionDays) || TRASH_RETENTION_DAYS_DEFAULT;
+  const cutoff = Date.now() - days * 24 * 60 * 60 * 1000;
+  const before = DB.trash.length;
+  DB.trash = DB.trash.filter(p => p.deletedAt > cutoff);
+  if (DB.trash.length !== before) scheduleSave();
+}
+
+/* Derived getters */
+function getCurrentWorkspace() {
+  return DB.workspaces.find(w => w.id === DB.currentWorkspaceId) || DB.workspaces[0];
+}
+function getWorkspaceFolders(workspaceId) {
+  return DB.folders.filter(f => f.workspaceId === workspaceId);
+}
+function getWorkspacePrompts(workspaceId) {
+  return DB.prompts.filter(p => p.workspaceId === workspaceId && !p.archived);
+}
+function getAllWorkspacePrompts(workspaceId) {
+  return DB.prompts.filter(p => p.workspaceId === workspaceId);
+}
+function getFolderPath(folderId) {
+  const path = [];
+  let f = DB.folders.find(x => x.id === folderId);
+  while (f) {
+    path.unshift(f);
+    f = f.parentId ? DB.folders.find(x => x.id === f.parentId) : null;
+  }
+  return path;
+}
+function getWorkspaceCategories(workspaceId) {
+  const ws = DB.workspaces.find(w => w.id === workspaceId);
+  const custom = (ws && ws.categories) || [];
+  return [...DEFAULT_CATEGORIES.map(name => ({ id: 'default:' + name, name })), ...custom];
+}
+function getCategoryName(categoryId) {
+  if (!categoryId) return null;
+  if (categoryId.startsWith('default:')) return categoryId.slice(8);
+  const ws = getCurrentWorkspace();
+  const c = (ws.categories || []).find(c => c.id === categoryId);
+  return c ? c.name : null;
+}
+function getPromptVersions(promptId) {
+  return DB.versions.filter(v => v.promptId === promptId).sort((a, b) => b.versionNumber - a.versionNumber);
+}
+
+/* ---------------------------------------------------------------
+   UI STATE (transient — not persisted)
+   --------------------------------------------------------------- */
+const UI = {
+  view: 'dashboard',            // 'dashboard' | 'list' | 'editor'
+  smartView: null,              // 'favorites' | 'pinned' | 'recent' | 'copied' | 'trash' | null
+  activeFolderId: null,
+  activeTagFilter: null,
+  activePromptId: null,
+  listMode: 'grid',             // 'grid' | 'list'
+  sortBy: 'updatedAt',          // 'updatedAt' | 'createdAt' | 'title' | 'copyCount' | 'priority' | 'manual'
+  sortDir: 'desc',
+  filterCategory: null,
+  filterStatus: null,
+  filterPriority: null,
+  searchQuery: '',
+  bulkMode: false,
+  selectedIds: new Set(),
+  expandedFolders: new Set(),
+  contextTab: 'meta',           // 'meta' | 'stats' | 'history' | 'variables'
+  zen: false,
+  paletteOpen: false,
+  paletteQuery: '',
+  paletteIndex: 0,
+  dragFolderId: null,
+  editorDirty: false,
+  compareVersionIds: null       // [olderId, newerId] when viewing a diff
+};
+
+let toastTimer = null;
+
+function render() {
+  renderTopbar();
+  renderSidebar();
+  renderStatusbar();
+  renderMain();
+}
+
+function renderMain() {
+  const root = document.getElementById('mainScroll');
+  const header = document.getElementById('mainHeader');
+  const toolbar = document.getElementById('mainToolbar');
+  const fab = document.getElementById('fab');
+  document.getElementById('contextPanel').style.display = (UI.view === 'editor') ? 'flex' : 'none';
+
+  if (UI.view === 'editor') {
+    header.innerHTML = ''; toolbar.innerHTML = ''; fab.style.display = 'none';
+    renderEditorView(root);
+    renderContextPanel();
+    return;
+  }
+  fab.style.display = 'flex';
+  if (UI.view === 'dashboard') {
+    header.innerHTML = renderBreadcrumb();
+    toolbar.innerHTML = '';
+    root.innerHTML = renderDashboard();
+    bindDashboardEvents();
+  } else {
+    header.innerHTML = renderBreadcrumb();
+    toolbar.innerHTML = renderListToolbar();
+    root.innerHTML = renderPromptCollection();
+    bindListEvents();
+  }
+}
+
+/* ---------------------------------------------------------------
+   TOPBAR
+   --------------------------------------------------------------- */
+function renderTopbar() {
+  const ws = getCurrentWorkspace();
+  document.getElementById('wsIconBadge').textContent = ws.icon;
+  document.getElementById('wsIconBadge').style.background = hexSoft(ws.color);
+  document.getElementById('wsName').textContent = ws.name;
+  const themeIcon = document.getElementById('themeToggleIcon');
+  if (themeIcon) themeIcon.innerHTML = DB.settings.theme === 'dark' ? ICONS.sun : ICONS.moon;
+}
+
+function hexSoft(hex) {
+  // returns a translucent version of hex for badge backgrounds
+  const h = (hex || '#565D68').replace('#', '');
+  const bigint = parseInt(h.length === 3 ? h.split('').map(c => c + c).join('') : h, 16);
+  const r = (bigint >> 16) & 255, g = (bigint >> 8) & 255, b = bigint & 255;
+  return `rgba(${r},${g},${b},0.16)`;
+}
+
+function renderWorkspaceSwitcherList() {
+  return DB.workspaces.map(w => `
+    <button class="palette-item" data-action="switch-workspace" data-id="${w.id}">
+      <div class="palette-item-icon" style="background:${hexSoft(w.color)}">${w.icon}</div>
+      <div class="palette-item-main">
+        <div class="palette-item-title">${Utils.escapeHtml(w.name)}</div>
+        <div class="palette-item-sub">${getWorkspacePrompts(w.id).length} prompts</div>
+      </div>
+      ${w.id === DB.currentWorkspaceId ? '<span class="mono text-xs" style="color:var(--accent)">✓</span>' : ''}
+    </button>
+  `).join('');
+}
+
+/* ---------------------------------------------------------------
+   SIDEBAR
+   --------------------------------------------------------------- */
+function renderSidebar() {
+  const el = document.getElementById('sidebar');
+  el.classList.toggle('collapsed', DB.settings.sidebarCollapsed);
+  const ws = getCurrentWorkspace();
+  const allPrompts = getAllWorkspacePrompts(ws.id);
+  const active = allPrompts.filter(p => !p.archived);
+  const favCount = active.filter(p => p.favorite).length;
+  const pinCount = active.filter(p => p.pinned).length;
+  const trashCount = DB.trash.filter(p => p.workspaceId === ws.id).length;
+
+  const smartViews = [
+    { id: null, label: 'Dashboard', icon: ICONS.home, count: null, isDash: true },
+    { id: 'all', label: 'All Prompts', icon: ICONS.grid, count: active.length },
+    { id: 'favorites', label: 'Favorites', icon: ICONS.star, count: favCount },
+    { id: 'pinned', label: 'Pinned', icon: ICONS.pin, count: pinCount },
+    { id: 'recent', label: 'Recently Edited', icon: ICONS.clock, count: null },
+    { id: 'copied', label: 'Recently Copied', icon: ICONS.copy, count: null },
+    { id: 'trash', label: 'Trash', icon: ICONS.trash, count: trashCount }
+  ];
+
+  const navHtml = smartViews.map(v => {
+    const isActive = v.isDash ? (UI.view === 'dashboard') : (UI.view !== 'dashboard' && UI.view !== 'editor' && UI.smartView === v.id && !UI.activeFolderId);
+    return `<button class="nav-item ${isActive ? 'active' : ''}" data-action="${v.isDash ? 'go-dashboard' : 'go-smart-view'}" data-id="${v.id || ''}" title="${v.label}">
+      ${v.icon}<span class="nav-label">${v.label}</span>${v.count != null ? `<span class="nav-count">${v.count}</span>` : ''}
+    </button>`;
+  }).join('');
+
+  const rootFolders = getWorkspaceFolders(ws.id).filter(f => !f.parentId && !f.archived).sort((a, b) => a.order - b.order);
+  const folderTreeHtml = rootFolders.map(f => renderFolderRow(f, 0)).join('');
+
+  const tagCounts = {};
+  active.forEach(p => (p.tags || []).forEach(t => { tagCounts[t] = (tagCounts[t] || 0) + 1; }));
+  const tags = Object.keys(tagCounts).sort((a, b) => tagCounts[b] - tagCounts[a]).slice(0, 24);
+  const tagsHtml = tags.map(t => `<button class="tag-cloud-item ${UI.activeTagFilter === t ? 'active' : ''}" data-action="filter-tag" data-tag="${Utils.escapeHtml(t)}">#${Utils.escapeHtml(t)}</button>`).join('');
+
+  el.innerHTML = `
+    <div class="sidebar-scroll">
+      <div class="sidebar-section">${navHtml}</div>
+      <div class="sidebar-section">
+        <div class="sidebar-section-title"><span>Folders</span>
+          <button class="icon-btn sm sidebar-add-btn" data-action="new-folder" title="New folder">${ICONS.plus}</button>
+        </div>
+        <div class="folder-tree" id="folderTree">${folderTreeHtml || '<div class="text-xs text-tertiary" style="padding:6px 8px;">No folders yet</div>'}</div>
+      </div>
+      ${tags.length ? `<div class="sidebar-section">
+        <div class="sidebar-section-title"><span>Tags</span></div>
+        <div class="tag-cloud">${tagsHtml}</div>
+      </div>` : ''}
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-storage" id="sidebarStorage"></div>
+      <button class="icon-btn sm" data-action="toggle-sidebar" title="Collapse sidebar">${ICONS.panelLeft}</button>
+    </div>
+  `;
+  renderStorageGauge('sidebarStorage', true);
+  bindSidebarEvents();
+}
+
+function renderFolderRow(folder, depth) {
+  const children = DB.folders.filter(f => f.parentId === folder.id && !f.archived).sort((a, b) => a.order - b.order);
+  const expanded = UI.expandedFolders.has(folder.id);
+  const count = getWorkspacePrompts(folder.workspaceId).filter(p => p.folderId === folder.id).length;
+  const isActive = UI.activeFolderId === folder.id;
+  return `
+    <div>
+      <div class="folder-row ${isActive ? 'active' : ''}" draggable="true" data-action="open-folder" data-id="${folder.id}" data-depth="${depth}">
+        <span class="folder-caret ${expanded ? 'expanded' : ''}" data-action="${children.length ? 'toggle-folder-expand' : ''}" data-id="${folder.id}" data-stop="1">${children.length ? ICONS.chevronRight : ''}</span>
+        <span class="folder-icon">${folder.icon}</span>
+        <span class="folder-name">${Utils.escapeHtml(folder.name)}</span>
+        ${folder.pinned ? '<span class="folder-pin-dot">●</span>' : ''}
+        <span class="folder-count">${count}</span>
+        <span class="folder-actions">
+          <button class="icon-btn sm" data-action="folder-menu" data-id="${folder.id}" data-stop="1" title="More">${ICONS.more}</button>
+        </span>
+      </div>
+      ${expanded && children.length ? `<div class="folder-children">${children.map(c => renderFolderRow(c, depth + 1)).join('')}</div>` : ''}
+    </div>
+  `;
+}
+
+function renderStorageGauge(targetId, compact) {
+  const el = document.getElementById(targetId);
+  if (!el) return;
+  const bytes = StorageAdapter.approxBytes(DB);
+  const capBytes = 5 * 1024 * 1024;
+  const pct = Utils.clamp((bytes / capBytes) * 100, 1, 100);
+  if (compact) {
+    el.innerHTML = `<div class="storage-bar-track"><div class="storage-bar-fill" style="width:${pct}%"></div></div>
+      <div class="storage-label">${Utils.formatBytes(bytes)} used</div>`;
+  }
+}
+
+/* ---------------------------------------------------------------
+   STATUS BAR
+   --------------------------------------------------------------- */
+function renderStatusbar() {
+  const ws = getCurrentWorkspace();
+  const count = getWorkspacePrompts(ws.id).length;
+  document.getElementById('statusWorkspace').textContent = `${ws.name} · ${count} prompt${count === 1 ? '' : 's'}`;
+  document.getElementById('statusBackend').textContent = StorageAdapter.getBackendLabel();
+  const bytes = StorageAdapter.approxBytes(DB);
+  document.getElementById('statusStorage').textContent = `${Utils.formatBytes(bytes)} of 5 MB`;
+}
+
+/* ---------------------------------------------------------------
+   BREADCRUMB
+   --------------------------------------------------------------- */
+function renderBreadcrumb() {
+  if (UI.view === 'dashboard') return '';
+  let title = 'All Prompts';
+  let sub = '';
+  if (UI.activeFolderId) {
+    const path = getFolderPath(UI.activeFolderId);
+    title = path[path.length - 1].icon + ' ' + Utils.escapeHtml(path[path.length - 1].name);
+    if (path.length > 1) sub = path.slice(0, -1).map(f => f.name).join(' / ');
+  } else if (UI.smartView === 'favorites') title = '⭐ Favorites';
+  else if (UI.smartView === 'pinned') title = '📌 Pinned';
+  else if (UI.smartView === 'recent') title = '🕐 Recently Edited';
+  else if (UI.smartView === 'copied') title = '📋 Recently Copied';
+  else if (UI.smartView === 'trash') title = '🗑️ Trash';
+  else if (UI.activeTagFilter) title = '#' + Utils.escapeHtml(UI.activeTagFilter);
+  else if (UI.searchQuery) title = `Search: "${Utils.escapeHtml(UI.searchQuery)}"`;
+
+  return `<div class="breadcrumb">${title}${sub ? `<span class="breadcrumb-sep">·</span><span class="breadcrumb-sub text-lg">${Utils.escapeHtml(sub)}</span>` : ''}</div>`;
+}
+
+/* ---------------------------------------------------------------
+   ICONS — inline SVG, no external icon font/library required
+   --------------------------------------------------------------- */
+function svgIcon(paths, size) {
+  size = size || 16;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+}
+const ICONS = {
+  home: svgIcon('<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/>'),
+  grid: svgIcon('<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'),
+  list: svgIcon('<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>'),
+  star: svgIcon('<path d="M12 2.5l2.9 6.3 6.9.7-5.2 4.7 1.5 6.8L12 17.8l-6.1 3.2 1.5-6.8L2.2 9.5l6.9-.7z"/>'),
+  starFilled: svgIcon('<path d="M12 2.5l2.9 6.3 6.9.7-5.2 4.7 1.5 6.8L12 17.8l-6.1 3.2 1.5-6.8L2.2 9.5l6.9-.7z" fill="currentColor"/>'),
+  pin: svgIcon('<path d="M12 2v6l3 3v2H9v-2l3-3z"/><path d="M12 13v9"/>'),
+  pinFilled: svgIcon('<path d="M12 2v6l3 3v2H9v-2l3-3z" fill="currentColor"/><path d="M12 13v9"/>'),
+  clock: svgIcon('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'),
+  copy: svgIcon('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M5 15.5A2 2 0 0 1 3 13.5v-8A2 2 0 0 1 5 3.5h8A2 2 0 0 1 15 5.5"/>'),
+  trash: svgIcon('<path d="M4 7h16"/><path d="M6 7l1 13a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-13"/><path d="M9 7V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/>'),
+  plus: svgIcon('<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>'),
+  chevronRight: svgIcon('<polyline points="9 6 15 12 9 18"/>'),
+  chevronDown: svgIcon('<polyline points="6 9 12 15 18 9"/>'),
+  more: svgIcon('<circle cx="12" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="18" r="1.4" fill="currentColor" stroke="none"/>'),
+  panelLeft: svgIcon('<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9.5" y1="4" x2="9.5" y2="20"/>'),
+  sun: svgIcon('<circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M2.5 12h2M19.5 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/>'),
+  moon: svgIcon('<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>'),
+  search: svgIcon('<circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.2" y2="16.2"/>'),
+  settings: svgIcon('<circle cx="12" cy="12" r="3"/><path d="M19.4 13a7.9 7.9 0 0 0 0-2l2.1-1.6-2-3.4-2.5 1a8 8 0 0 0-1.7-1L14.9 3H9.1l-.4 2.6a8 8 0 0 0-1.7 1l-2.5-1-2 3.4L4.6 11a7.9 7.9 0 0 0 0 2l-2.1 1.6 2 3.4 2.5-1a8 8 0 0 0 1.7 1l.4 2.6h5.8l.4-2.6a8 8 0 0 0 1.7-1l2.5 1 2-3.4z"/>'),
+  close: svgIcon('<line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>'),
+  check: svgIcon('<polyline points="4 12 9 17 20 6"/>'),
+  edit: svgIcon('<path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z"/><line x1="13.5" y1="6.5" x2="17.5" y2="10.5"/>'),
+  archive: svgIcon('<rect x="3" y="4" width="18" height="4.5" rx="1"/><path d="M4.5 8.5V18a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5V8.5"/><line x1="10" y1="12.5" x2="14" y2="12.5"/>'),
+  download: svgIcon('<path d="M12 3v12"/><polyline points="7 10 12 15 17 10"/><path d="M4 18v1.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V18"/>'),
+  upload: svgIcon('<path d="M12 21V9"/><polyline points="7 14 12 9 17 14"/><path d="M4 18v1.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V18"/>'),
+  folderPlus: svgIcon('<path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2.5h8.5A1.5 1.5 0 0 1 21 10v7.5A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z"/><line x1="12" y1="11.5" x2="12" y2="15.5"/><line x1="10" y1="13.5" x2="14" y2="13.5"/>'),
+  layers: svgIcon('<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>'),
+  wand: svgIcon('<path d="M4 20L18 6"/><path d="M15 3l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/><path d="M19 12l.7 1.4L21 14l-1.3.6-.7 1.4-.7-1.4L17 14l1.3-.6z"/>'),
+  bold: svgIcon('<path d="M6 4h6a3.5 3.5 0 0 1 0 7H6z"/><path d="M6 11h7a3.5 3.5 0 0 1 0 7H6z"/>'),
+  italic: svgIcon('<line x1="11" y1="4" x2="18" y2="4"/><line x1="6" y1="20" x2="13" y2="20"/><line x1="14" y1="4" x2="10" y2="20"/>'),
+  underline: svgIcon('<path d="M6 4v7a6 6 0 0 0 12 0V4"/><line x1="5" y1="20" x2="19" y2="20"/>'),
+  h1: svgIcon('<path d="M4 5v14M11 5v14M4 12h7"/><path d="M15 9l3-2v10"/>'),
+  quote: svgIcon('<path d="M7 8a3 3 0 0 0-3 3v2a3 3 0 0 0 3 3h1"/><path d="M4 11V8"/><path d="M16 8a3 3 0 0 0-3 3v2a3 3 0 0 0 3 3h1"/><path d="M13 11V8"/>'),
+  code: svgIcon('<polyline points="9 8 4 12 9 16"/><polyline points="15 8 20 12 15 16"/>'),
+  codeBlock: svgIcon('<rect x="3" y="5" width="18" height="14" rx="2"/><polyline points="9 9.5 6.5 12 9 14.5"/><polyline points="15 9.5 17.5 12 15 14.5"/>'),
+  listUl: svgIcon('<line x1="9" y1="6" x2="20" y2="6"/><line x1="9" y1="12" x2="20" y2="12"/><line x1="9" y1="18" x2="20" y2="18"/><circle cx="4.5" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1" fill="currentColor" stroke="none"/>'),
+  listOl: svgIcon('<line x1="10" y1="6" x2="20" y2="6"/><line x1="10" y1="12" x2="20" y2="12"/><line x1="10" y1="18" x2="20" y2="18"/><text x="2" y="8" font-size="7" fill="currentColor" stroke="none">1</text><text x="2" y="14" font-size="7" fill="currentColor" stroke="none">2</text><text x="2" y="20" font-size="7" fill="currentColor" stroke="none">3</text>'),
+  taskList: svgIcon('<rect x="3" y="5" width="4" height="4" rx="1"/><polyline points="4 7 4.5 7.5 6 6"/><line x1="10" y1="7" x2="21" y2="7"/><rect x="3" y="15" width="4" height="4" rx="1"/><line x1="10" y1="17" x2="21" y2="17"/>'),
+  link: svgIcon('<path d="M9.5 14.5l5-5"/><path d="M12 6.5l1-1a3.5 3.5 0 0 1 5 5l-1 1"/><path d="M12 17.5l-1 1a3.5 3.5 0 0 1-5-5l1-1"/>'),
+  table: svgIcon('<rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="3" y1="16" x2="21" y2="16"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="15" y1="4" x2="15" y2="20"/>'),
+  hr: svgIcon('<line x1="4" y1="12" x2="20" y2="12"/>'),
+  undo: svgIcon('<path d="M4 12a8 8 0 1 0 3-6.3"/><polyline points="4 5 4 12 11 12"/>'),
+  redo: svgIcon('<path d="M20 12a8 8 0 1 1-3-6.3"/><polyline points="20 5 20 12 13 12"/>'),
+  zen: svgIcon('<path d="M4 15a8 8 0 0 0 16 0"/><line x1="4" y1="9" x2="4" y2="9.01"/><line x1="20" y1="9" x2="20" y2="9.01"/><path d="M8 9a4 4 0 0 1 8 0"/>'),
+  filter: svgIcon('<path d="M4 5h16l-6 8v6l-4-2v-4z"/>'),
+  keyboard: svgIcon('<rect x="2.5" y="6" width="19" height="12" rx="2"/><line x1="6" y1="10" x2="6" y2="10.01"/><line x1="9" y1="10" x2="9" y2="10.01"/><line x1="12" y1="10" x2="12" y2="10.01"/><line x1="15" y1="10" x2="15" y2="10.01"/><line x1="18" y1="10" x2="18" y2="10.01"/><line x1="7" y1="14.5" x2="17" y2="14.5"/>'),
+  checkCircle: svgIcon('<circle cx="12" cy="12" r="9"/><polyline points="8 12.5 11 15.5 16 9.5"/>'),
+  alertCircle: svgIcon('<circle cx="12" cy="12" r="9"/><line x1="12" y1="7.5" x2="12" y2="13"/><line x1="12" y1="16.2" x2="12" y2="16.21"/>'),
+  variable: svgIcon('<path d="M8 4c-2 3-2 13 0 16M16 4c2 3 2 13 0 16"/><line x1="10.5" y1="10" x2="13.5" y2="14"/><line x1="13.5" y1="10" x2="10.5" y2="14"/>'),
+  boxes: svgIcon('<path d="M12 3l4 2.3v4.6L12 12l-4-2.1V5.3z"/><path d="M4 14l4-2.1v4.6L4 18.9v-4.6z" transform="translate(0,0)"/><path d="M8 12l4 2.3v4.6L8 21l-4-2.1v-4.6z"/><path d="M16 12l4 2.3v4.6L16 21l-4-2.1v-4.6z"/>'),
+  flame: svgIcon('<path d="M12 2s-5 5.5-5 10a5 5 0 0 0 10 0c0-1.5-.7-2.5-1.5-3.5.3 1.5-.5 2.5-1.5 2.5-1.3 0-1.5-1.2-1.2-2.3C13.5 7.2 12 4 12 2z"/>'),
+  arrowLeft: svgIcon('<line x1="19" y1="12" x2="5" y2="12"/><polyline points="11 6 5 12 11 18"/>'),
+  dots: svgIcon('<circle cx="5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.3" fill="currentColor" stroke="none"/>'),
+  checkSquareEmpty: svgIcon('<rect x="4" y="4" width="16" height="16" rx="3"/>'),
+  checkSquareFilled: svgIcon('<rect x="4" y="4" width="16" height="16" rx="3" fill="currentColor"/><polyline points="8 12 10.5 14.5 16 9" stroke="white"/>'),
+};
+
+/* ---------------------------------------------------------------
+   DASHBOARD
+   --------------------------------------------------------------- */
+function greetingForNow() {
+  const h = new Date().getHours();
+  if (h < 5) return 'Still up';
+  if (h < 12) return 'Good morning';
+  if (h < 18) return 'Good afternoon';
+  return 'Good evening';
+}
+
+function renderDashboard() {
+  const ws = getCurrentWorkspace();
+  const prompts = getWorkspacePrompts(ws.id);
+  const onboarding = (!DB.settings.onboardingDismissed && DB.prompts.length === 0);
+
+  return `
+    <div class="dash-greeting">
+      <h1>${greetingForNow()}${ws.name ? ', welcome back to ' + Utils.escapeHtml(ws.name) : ''}</h1>
+      <p>${Utils.formatDate(Date.now())} · ${prompts.length} prompt${prompts.length === 1 ? '' : 's'} in this workspace</p>
+    </div>
+    ${onboarding ? renderOnboardingBanner() : ''}
+    <div class="filter-bar" style="margin-bottom:24px;">
+      <button class="btn btn-primary" data-action="new-prompt">${ICONS.plus}New Prompt</button>
+      <button class="btn btn-secondary" data-action="new-folder">${ICONS.folderPlus}New Folder</button>
+      <button class="btn btn-secondary" data-action="open-palette">${ICONS.search}Search Everything</button>
+      <button class="btn btn-secondary" data-action="open-import-export">${ICONS.download}Backup</button>
+    </div>
+    <div class="bento">
+      <div class="card span-4">${widgetWorkspaceStats(ws, prompts)}</div>
+      <div class="card span-4">${widgetStorageUsage()}</div>
+      <div class="card span-4">${widgetStreak()}</div>
+
+      <div class="card span-4">${widgetPromptMiniList('Recent Prompts', ICONS.clock, recentPrompts(prompts), 'No prompts opened yet.')}</div>
+      <div class="card span-4">${widgetPromptMiniList('Pinned Prompts', ICONS.pin, prompts.filter(p => p.pinned).sort((a,b)=>b.updatedAt-a.updatedAt), 'Pin a prompt to keep it close.')}</div>
+      <div class="card span-4">${widgetPromptMiniList('Favorites', ICONS.star, prompts.filter(p => p.favorite).sort((a,b)=>b.updatedAt-a.updatedAt), 'Favorite your best prompts.')}</div>
+
+      <div class="card span-4">${widgetCategoryOverview(ws, prompts)}</div>
+      <div class="card span-4">${widgetTagCloud(prompts)}</div>
+      <div class="card span-4">${widgetRecentSearches()}</div>
+
+      <div class="card span-4">${widgetPromptMiniList('Recently Copied', ICONS.copy, recentlyCopied(prompts), 'Copy a prompt to see it here.')}</div>
+      <div class="card span-4">${widgetMostUsed(prompts)}</div>
+      <div class="card span-4">${widgetPromptMiniList('Latest Edited', ICONS.edit, [...prompts].sort((a,b)=>b.updatedAt-a.updatedAt), 'Nothing edited yet.')}</div>
+
+      <div class="card span-7">${widgetRecentActivity()}</div>
+      <div class="card span-5">${widgetNeedsAttention(prompts)}</div>
+    </div>
+  `;
+}
+
+function renderOnboardingBanner() {
+  return `<div class="onboard-banner">
+    <div class="onboard-banner-icon">✨</div>
+    <div class="onboard-banner-text"><b>This workspace is empty — that's normal.</b> Nothing is pre-loaded. Create your first prompt, or
+      <button class="card-action-link" data-action="load-samples" style="text-decoration:underline;">add 3 example prompts</button> to see how folders, tags, and variables work.</div>
+    <button class="icon-btn sm" data-action="dismiss-onboarding" title="Dismiss">${ICONS.close}</button>
+  </div>`;
+}
+
+function recentPrompts(prompts) {
+  return [...prompts].sort((a, b) => (b.lastOpenedAt || b.updatedAt) - (a.lastOpenedAt || a.updatedAt)).slice(0, 6);
+}
+function recentlyCopied(prompts) {
+  const copyEvents = DB.activityLog.filter(a => a.type === 'copied');
+  const seen = new Set(); const list = [];
+  for (const ev of copyEvents) {
+    if (seen.has(ev.promptId)) continue;
+    const p = prompts.find(pr => pr.id === ev.promptId);
+    if (p) { list.push(p); seen.add(ev.promptId); }
+    if (list.length >= 6) break;
+  }
+  return list;
+}
+
+function widgetWorkspaceStats(ws, prompts) {
+  const folders = getWorkspaceFolders(ws.id).length;
+  const tags = new Set(); prompts.forEach(p => (p.tags || []).forEach(t => tags.add(t)));
+  const words = prompts.reduce((s, p) => s + Utils.wordCount(p.content), 0);
+  const avg = prompts.length ? Math.round(words / prompts.length) : 0;
+  return `<div class="card-header"><div class="card-title"><div class="card-title-icon" style="background:var(--accent-soft);color:var(--accent)">${ICONS.boxes}</div>Workspace Statistics</div></div>
+    <div class="stat-grid">
+      <div class="stat-block"><div class="stat-num">${prompts.length}</div><div class="stat-label">Prompts</div></div>
+      <div class="stat-block"><div class="stat-num">${folders}</div><div class="stat-label">Folders</div></div>
+      <div class="stat-block"><div class="stat-num">${tags.size}</div><div class="stat-label">Tags</div></div>
+      <div class="stat-block"><div class="stat-num">${avg}</div><div class="stat-label">Avg. words / prompt</div></div>
+    </div>`;
+}
+
+function widgetStorageUsage() {
+  const bytes = StorageAdapter.approxBytes(DB);
+  const capBytes = 5 * 1024 * 1024;
+  const pct = Utils.clamp((bytes / capBytes) * 100, 0, 100);
+  const r = 30, circ = 2 * Math.PI * r;
+  const offset = circ - (pct / 100) * circ;
+  return `<div class="card-header"><div class="card-title"><div class="card-title-icon" style="background:var(--success-soft);color:var(--moss)">${ICONS.layers}</div>Storage Usage</div></div>
+    <div class="gauge-wrap">
+      <svg class="gauge-ring" width="72" height="72" viewBox="0 0 72 72">
+        <circle cx="36" cy="36" r="${r}" fill="none" stroke="var(--bg-surface-3)" stroke-width="7"/>
+        <circle cx="36" cy="36" r="${r}" fill="none" stroke="var(--accent)" stroke-width="7" stroke-linecap="round"
+          stroke-dasharray="${circ}" stroke-dashoffset="${offset}" transform="rotate(-90 36 36)"/>
+      </svg>
+      <div class="gauge-info">
+        <div class="gauge-value">${Utils.formatBytes(bytes)}</div>
+        <div class="gauge-caption">of ~5 MB typical browser limit<br>${StorageAdapter.getBackendLabel()}</div>
+      </div>
+    </div>`;
+}
+
+function widgetStreak() {
+  const days = new Set(DB.activityLog.map(a => new Date(a.timestamp).toDateString()));
+  let streak = 0;
+  for (let i = 0; ; i++) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    if (days.has(d.toDateString())) streak++; else break;
+  }
+  const week = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    week.push(days.has(d.toDateString()));
+  }
+  return `<div class="card-header"><div class="card-title"><div class="card-title-icon" style="background:var(--warning-soft);color:var(--brass)">${ICONS.flame}</div>Activity Streak</div></div>
+    <div class="streak-flames"><div class="streak-num">${streak}</div><div class="text-xs text-tertiary">day${streak === 1 ? '' : 's'} in a row</div></div>
+    <div class="streak-week">${week.map(h => `<div class="streak-day ${h ? 'hit' : ''}"></div>`).join('')}</div>`;
+}
+
+function widgetPromptMiniList(title, icon, list, emptyMsg) {
+  return `<div class="card-header"><div class="card-title"><div class="card-title-icon" style="background:var(--bg-surface-2);color:var(--text-secondary)">${icon}</div>${title}</div></div>
+    <div class="mini-list">${list.length ? list.slice(0, 6).map(p => `
+      <div class="mini-row" data-action="open-prompt" data-id="${p.id}">
+        <div class="mini-row-icon">${p.icon || '📝'}</div>
+        <div class="mini-row-main"><div class="mini-row-title">${Utils.escapeHtml(p.title)}</div><div class="mini-row-sub">${Utils.relativeTime(p.updatedAt)}</div></div>
+      </div>`).join('') : `<div class="empty-mini">${emptyMsg}</div>`}
+    </div>`;
+}
+
+function widgetCategoryOverview(ws, prompts) {
+  const counts = {};
+  prompts.forEach(p => { const name = getCategoryName(p.categoryId) || 'Uncategorized'; counts[name] = (counts[name] || 0) + 1; });
+  const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const max = Math.max(1, ...entries.map(e => e[1]));
+  return `<div class="card-header"><div class="card-title"><div class="card-title-icon" style="background:var(--accent-soft);color:var(--accent)">${ICONS.grid}</div>Category Overview</div></div>
+    ${entries.length ? `<div class="category-bars">${entries.map(([name, n]) => `
+      <div class="cat-bar-row"><div class="cat-bar-label" title="${Utils.escapeHtml(name)}">${Utils.escapeHtml(name)}</div>
+        <div class="cat-bar-track"><div class="cat-bar-fill" style="width:${(n/max)*100}%"></div></div>
+        <div class="cat-bar-count">${n}</div></div>`).join('')}</div>` : `<div class="empty-mini">Categorize a prompt to see the breakdown.</div>`}`;
+}
+
+function widgetTagCloud(prompts) {
+  const counts = {};
+  prompts.forEach(p => (p.tags || []).forEach(t => counts[t] = (counts[t] || 0) + 1));
+  const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 20);
+  const max = Math.max(1, ...entries.map(e => e[1])), min = Math.min(1, ...entries.map(e => e[1]));
+  return `<div class="card-header"><div class="card-title"><div class="card-title-icon" style="background:var(--bg-surface-2);color:var(--text-secondary)">🏷️</div>Tag Cloud</div></div>
+    <div class="tag-weight-cloud">${entries.length ? entries.map(([t, n]) => {
+      const size = 11 + Math.round(((n - min) / Math.max(1, (max - min))) * 10);
+      return `<span class="tag-weight-item" style="font-size:${size}px" data-action="filter-tag" data-tag="${Utils.escapeHtml(t)}">#${Utils.escapeHtml(t)}</span>`;
+    }).join('') : `<div class="empty-mini">Tag some prompts to build your cloud.</div>`}</div>`;
+}
+
+function widgetRecentSearches() {
+  const list = DB.searchHistory.slice(0, 6);
+  return `<div class="card-header"><div class="card-title"><div class="card-title-icon" style="background:var(--bg-surface-2);color:var(--text-secondary)">${ICONS.search}</div>Recent Searches</div></div>
+    <div class="mini-list">${list.length ? list.map(s => `
+      <div class="mini-row" data-action="rerun-search" data-q="${Utils.escapeHtml(s.query)}">
+        <div class="mini-row-icon">${ICONS.search}</div>
+        <div class="mini-row-main"><div class="mini-row-title">${Utils.escapeHtml(s.query)}</div></div>
+        <div class="mini-row-meta">${Utils.relativeTime(s.timestamp)}</div>
+      </div>`).join('') : `<div class="empty-mini">Your recent searches will show up here.</div>`}
+    </div>`;
+}
+
+function widgetMostUsed(prompts) {
+  const list = [...prompts].filter(p => p.copyCount > 0).sort((a, b) => b.copyCount - a.copyCount).slice(0, 6);
+  return `<div class="card-header"><div class="card-title"><div class="card-title-icon" style="background:var(--warning-soft);color:var(--brass)">🏆</div>Most Used</div></div>
+    <div class="mini-list">${list.length ? list.map(p => `
+      <div class="mini-row" data-action="open-prompt" data-id="${p.id}">
+        <div class="mini-row-icon">${p.icon || '📝'}</div>
+        <div class="mini-row-main"><div class="mini-row-title">${Utils.escapeHtml(p.title)}</div></div>
+        <div class="mini-row-meta">${p.copyCount}× copied</div>
+      </div>`).join('') : `<div class="empty-mini">Copy a prompt a few times to rank it here.</div>`}
+    </div>`;
+}
+
+function widgetRecentActivity() {
+  const list = DB.activityLog.slice(0, 8);
+  const verbs = { created: 'created', edited: 'edited', copied: 'copied', restored: 'restored a version of', deleted: 'deleted', archived: 'archived', unarchived: 'restored' };
+  return `<div class="card-header"><div class="card-title"><div class="card-title-icon" style="background:var(--bg-surface-2);color:var(--text-secondary)">${ICONS.clock}</div>Recent Activity</div></div>
+    ${list.length ? list.map((a, i) => `
+      <div class="activity-item">
+        <div class="activity-dot-col"><div class="activity-dot"></div>${i < list.length - 1 ? '<div class="activity-line"></div>' : ''}</div>
+        <div class="activity-text">You ${verbs[a.type] || a.type} <b>${Utils.escapeHtml(a.promptTitle || 'a prompt')}</b><span class="activity-time">${Utils.relativeTime(a.timestamp)}</span></div>
+      </div>`).join('') : `<div class="empty-mini">Activity will appear as you use Prompt Space.</div>`}`;
+}
+
+function widgetNeedsAttention(prompts) {
+  const issues = [];
+  prompts.forEach(p => {
+    if (!p.archived && (!p.tags || p.tags.length === 0)) issues.push({ p, msg: 'has no tags' });
+    else if (!p.archived && !p.categoryId) issues.push({ p, msg: 'has no category' });
+  });
+  const stale = prompts.filter(p => !p.archived && (Date.now() - p.updatedAt) > 90 * 86400000);
+  stale.forEach(p => issues.push({ p, msg: "hasn't been touched in 90+ days" }));
+  const list = issues.slice(0, 6);
+  return `<div class="card-header"><div class="card-title"><div class="card-title-icon" style="background:var(--warning-soft);color:var(--brass)">${ICONS.alertCircle}</div>Needs Attention</div></div>
+    ${list.length ? list.map(item => `
+      <div class="attention-row">
+        <div class="attention-icon">${ICONS.alertCircle}</div>
+        <div class="attention-text"><b>${Utils.escapeHtml(item.p.title)}</b> ${item.msg}.
+          <button class="card-action-link" data-action="open-prompt" data-id="${item.p.id}">Open →</button></div>
+      </div>`).join('') : `<div class="empty-mini">Nice — your library is in good shape.</div>`}`;
+}
+
+function bindDashboardEvents() {
+  document.getElementById('mainScroll').querySelectorAll('[data-action]').forEach(el => {
+    el.addEventListener('click', handleActionClick);
+  });
+}
+
+/* ---------------------------------------------------------------
+   PROMPT COLLECTION (list/grid views across folders, smart views, tags, search)
+   --------------------------------------------------------------- */
+function getVisiblePrompts() {
+  const ws = getCurrentWorkspace();
+  if (UI.smartView === 'trash') {
+    return DB.trash.filter(p => p.workspaceId === ws.id).sort((a, b) => b.deletedAt - a.deletedAt);
+  }
+  let list = getWorkspacePrompts(ws.id);
+
+  if (UI.searchQuery) {
+    const q = UI.searchQuery;
+    list = list.map(p => {
+      const fields = [
+        { score: Utils.fuzzyScore(q, p.title), weight: 20 },
+        { score: Utils.fuzzyScore(q, Utils.stripHtml(p.content)), weight: 0 },
+        { score: Utils.fuzzyScore(q, p.description), weight: 10 },
+        { score: Utils.fuzzyScore(q, (p.tags || []).join(' ')), weight: 10 }
+      ];
+      const matched = fields.filter(f => f.score >= 0);
+      const score = matched.length ? Math.max(...matched.map(f => f.score + f.weight)) : -1;
+      return { p, score };
+    }).filter(x => x.score >= 0).sort((a, b) => b.score - a.score).map(x => x.p);
+    return list;
+  }
+
+  if (UI.activeFolderId) list = list.filter(p => p.folderId === UI.activeFolderId);
+  else if (UI.smartView === 'favorites') list = list.filter(p => p.favorite);
+  else if (UI.smartView === 'pinned') list = list.filter(p => p.pinned);
+  else if (UI.smartView === 'recent') list = [...list].sort((a, b) => b.updatedAt - a.updatedAt);
+  else if (UI.smartView === 'copied') { const c = recentlyCopied(list); list = c.length ? c : []; }
+
+  if (UI.activeTagFilter) list = list.filter(p => (p.tags || []).includes(UI.activeTagFilter));
+  if (UI.filterCategory) list = list.filter(p => p.categoryId === UI.filterCategory);
+  if (UI.filterStatus) list = list.filter(p => p.status === UI.filterStatus);
+  if (UI.filterPriority) list = list.filter(p => p.priority === UI.filterPriority);
+
+  if (UI.smartView !== 'recent' && !UI.searchQuery) {
+    const dir = UI.sortDir === 'asc' ? 1 : -1;
+    list = [...list].sort((a, b) => {
+      if (UI.sortBy === 'title') return a.title.localeCompare(b.title) * dir;
+      if (UI.sortBy === 'copyCount') return (a.copyCount - b.copyCount) * dir;
+      if (UI.sortBy === 'priority') {
+        const order = { low: 0, medium: 1, high: 2, critical: 3 };
+        return (order[a.priority] - order[b.priority]) * dir;
+      }
+      if (UI.sortBy === 'createdAt') return (a.createdAt - b.createdAt) * dir;
+      return (a.updatedAt - b.updatedAt) * dir;
+    });
+  }
+  // Pinned float to top unless explicitly sorting a smart view otherwise
+  if (!UI.searchQuery) {
+    list = [...list.filter(p => p.pinned), ...list.filter(p => !p.pinned)];
+  }
+  return list;
+}
+
+function renderListToolbar() {
+  const ws = getCurrentWorkspace();
+  const cats = getWorkspaceCategories(ws.id);
+  if (UI.smartView === 'trash') {
+    return `<div class="text-xs text-tertiary">Items are permanently deleted after ${DB.settings.trashRetentionDays} days.</div>
+      <div class="main-header-spacer"></div>
+      <button class="btn btn-secondary btn-sm" data-action="empty-trash">Empty Trash</button>`;
+  }
+  return `
+    <div class="segmented">
+      <button class="${UI.listMode === 'grid' ? 'active' : ''}" data-action="set-list-mode" data-mode="grid">${ICONS.grid}Grid</button>
+      <button class="${UI.listMode === 'list' ? 'active' : ''}" data-action="set-list-mode" data-mode="list">${ICONS.list}List</button>
+    </div>
+    <select class="select sort-select" id="sortSelect">
+      <option value="updatedAt" ${UI.sortBy === 'updatedAt' ? 'selected' : ''}>Last Edited</option>
+      <option value="createdAt" ${UI.sortBy === 'createdAt' ? 'selected' : ''}>Date Created</option>
+      <option value="title" ${UI.sortBy === 'title' ? 'selected' : ''}>Title A–Z</option>
+      <option value="copyCount" ${UI.sortBy === 'copyCount' ? 'selected' : ''}>Most Copied</option>
+      <option value="priority" ${UI.sortBy === 'priority' ? 'selected' : ''}>Priority</option>
+    </select>
+    <select class="select" id="categoryFilterSelect" style="max-width:160px;">
+      <option value="">All categories</option>
+      ${cats.map(c => `<option value="${c.id}" ${UI.filterCategory === c.id ? 'selected' : ''}>${Utils.escapeHtml(c.name)}</option>`).join('')}
+    </select>
+    <div class="main-header-spacer"></div>
+    <button class="btn btn-secondary btn-sm ${UI.bulkMode ? 'active' : ''}" data-action="toggle-bulk-mode">${ICONS.checkSquareEmpty} Select</button>
+  `;
+}
+
+function renderPromptCollection() {
+  const ws = getCurrentWorkspace();
+  const list = getVisiblePrompts();
+  const isTrash = UI.smartView === 'trash';
+
+  if (!list.length) {
+    if (isTrash) return `<div class="empty-state"><div class="empty-state-icon">🗑️</div><h3>Trash is empty</h3><p>Deleted prompts stay here for ${DB.settings.trashRetentionDays} days before they're gone for good.</p></div>`;
+    if (UI.searchQuery) return `<div class="empty-state"><div class="empty-state-icon">${ICONS.search}</div><h3>No matches for "${Utils.escapeHtml(UI.searchQuery)}"</h3><p>Try a different word, or check another workspace.</p></div>`;
+    return `<div class="empty-state"><div class="empty-state-icon">📝</div><h3>Nothing here yet</h3><p>Create your first prompt to get started — you can always move it later.</p>
+      <div class="empty-state-actions"><button class="btn btn-primary" data-action="new-prompt">${ICONS.plus}Create a prompt</button></div></div>`;
+  }
+
+  const bulkBar = (UI.bulkMode && UI.selectedIds.size) ? `
+    <div class="bulk-bar">
+      <span>${UI.selectedIds.size} selected</span>
+      <div class="bulk-bar-spacer"></div>
+      <button class="btn btn-ghost btn-sm" data-action="bulk-favorite">${ICONS.star} Favorite</button>
+      <button class="btn btn-ghost btn-sm" data-action="bulk-archive">${ICONS.archive} Archive</button>
+      <button class="btn btn-ghost btn-sm" data-action="bulk-export">${ICONS.download} Export</button>
+      <button class="btn btn-ghost btn-sm" data-action="bulk-trash" style="color:var(--danger)">${ICONS.trash} Delete</button>
+    </div>` : '';
+
+  if (isTrash || UI.listMode === 'list') {
+    return bulkBar + `<div class="prompt-list-view">${list.map(p => renderPromptListRow(p, isTrash)).join('')}</div>`;
+  }
+  return bulkBar + `<div class="prompt-grid">${list.map(p => renderPromptCard(p)).join('')}</div>`;
+}
+
+function renderPromptCard(p) {
+  const cat = getCategoryName(p.categoryId);
+  const selected = UI.selectedIds.has(p.id);
+  return `
+    <div class="prompt-card ${selected ? 'selected' : ''}" data-action="open-prompt" data-id="${p.id}">
+      <div class="prompt-card-top">
+        ${UI.bulkMode ? `<span class="prompt-card-check" data-action="toggle-select" data-id="${p.id}" data-stop="1">${selected ? ICONS.checkSquareFilled : ICONS.checkSquareEmpty}</span>` : ''}
+        <div class="prompt-card-icon" style="background:${hexSoft(p.color || WORKSPACE_COLOR_DEFAULT)}">${p.icon || '📝'}</div>
+        <div class="prompt-card-title">${Utils.escapeHtml(p.title)}</div>
+        ${p.pinned ? `<span class="prompt-card-pin">${ICONS.pinFilled}</span>` : ''}
+      </div>
+      <div class="prompt-card-desc">${Utils.escapeHtml(p.description || Utils.stripHtml(p.content).slice(0, 120))}</div>
+      <div class="prompt-card-tags">
+        ${cat ? `<span class="chip">${Utils.escapeHtml(cat)}</span>` : ''}
+        ${(p.tags || []).slice(0, 3).map(t => `<span class="chip tag">#${Utils.escapeHtml(t)}</span>`).join('')}
+      </div>
+      <div class="prompt-card-footer">
+        <div class="prompt-card-meta"><span>${Utils.wordCount(p.content)}w</span><span>·</span><span>${Utils.relativeTime(p.updatedAt)}</span></div>
+        <button class="icon-btn sm prompt-card-quickcopy" data-action="quick-copy" data-id="${p.id}" data-stop="1" title="Copy">${ICONS.copy}</button>
+      </div>
+    </div>`;
+}
+
+function renderPromptListRow(p, isTrash) {
+  const cat = getCategoryName(p.categoryId);
+  const selected = UI.selectedIds.has(p.id);
+  if (isTrash) {
+    return `<div class="prompt-list-row">
+      <div class="prompt-list-row-main">
+        <div class="prompt-list-icon" style="background:${hexSoft(p.color || WORKSPACE_COLOR_DEFAULT)}">${p.icon || '📝'}</div>
+        <div><div class="prompt-list-title">${Utils.escapeHtml(p.title)}</div><div class="text-xs text-tertiary">Deleted ${Utils.relativeTime(p.deletedAt)}</div></div>
+      </div>
+      <button class="btn btn-secondary btn-sm" data-action="restore-prompt" data-id="${p.id}" data-stop="1">Restore</button>
+      <button class="btn btn-ghost btn-sm" data-action="delete-forever" data-id="${p.id}" data-stop="1" style="color:var(--danger)">Delete Forever</button>
+    </div>`;
+  }
+  return `<div class="prompt-list-row ${selected ? 'selected' : ''}" data-action="open-prompt" data-id="${p.id}">
+      ${UI.bulkMode ? `<span data-action="toggle-select" data-id="${p.id}" data-stop="1">${selected ? ICONS.checkSquareFilled : ICONS.checkSquareEmpty}</span>` : ''}
+      <div class="prompt-list-row-main">
+        <div class="prompt-list-icon" style="background:${hexSoft(p.color || WORKSPACE_COLOR_DEFAULT)}">${p.icon || '📝'}</div>
+        <div class="prompt-list-title">${Utils.escapeHtml(p.title)}</div>
+        ${p.pinned ? `<span style="color:var(--brass)">${ICONS.pinFilled}</span>` : ''}
+        ${cat ? `<span class="chip">${Utils.escapeHtml(cat)}</span>` : ''}
+        ${(p.tags || []).slice(0, 2).map(t => `<span class="chip tag">#${Utils.escapeHtml(t)}</span>`).join('')}
+      </div>
+      <span class="chip priority-${p.priority}">${p.priority}</span>
+      <span class="text-xs text-tertiary mono" style="width:70px;text-align:right;">${Utils.relativeTime(p.updatedAt)}</span>
+      <button class="icon-btn sm" data-action="quick-copy" data-id="${p.id}" data-stop="1" title="Copy">${ICONS.copy}</button>
+    </div>`;
+}
+
+function bindListEvents() {
+  const root = document.getElementById('mainScroll');
+  root.querySelectorAll('[data-action]').forEach(el => el.addEventListener('click', handleActionClick));
+  const toolbar = document.getElementById('mainToolbar');
+  toolbar.querySelectorAll('[data-action]').forEach(el => el.addEventListener('click', handleActionClick));
+  const sortSel = document.getElementById('sortSelect');
+  if (sortSel) sortSel.addEventListener('change', e => { UI.sortBy = e.target.value; renderMain(); });
+  const catSel = document.getElementById('categoryFilterSelect');
+  if (catSel) catSel.addEventListener('change', e => { UI.filterCategory = e.target.value || null; renderMain(); });
+}
+
+/* ---------------------------------------------------------------
+   EDITOR VIEW
+   --------------------------------------------------------------- */
+function getActivePrompt() {
+  return DB.prompts.find(p => p.id === UI.activePromptId) || null;
+}
+
+function renderEditorView(root) {
+  const p = getActivePrompt();
+  if (!p) { UI.view = 'dashboard'; renderMain(); return; }
+
+  root.innerHTML = `
+    <div class="editor-shell">
+      <div class="editor-main">
+        <div class="editor-topbar">
+          <button class="icon-btn" data-action="exit-editor" title="Back">${ICONS.arrowLeft}</button>
+          <input class="editor-title-input" id="editorTitleInput" placeholder="Untitled Prompt" value="${Utils.escapeHtml(p.title)}"/>
+          <button class="icon-btn ${p.favorite ? 'active' : ''}" data-action="toggle-favorite" data-id="${p.id}" title="Favorite">${p.favorite ? ICONS.starFilled : ICONS.star}</button>
+          <button class="icon-btn ${p.pinned ? 'active' : ''}" data-action="toggle-pinned" data-id="${p.id}" title="Pin">${p.pinned ? ICONS.pinFilled : ICONS.pin}</button>
+          <button class="icon-btn" data-action="quick-copy" data-id="${p.id}" title="Copy prompt">${ICONS.copy}</button>
+          <button class="icon-btn" data-action="toggle-zen" title="Focus mode">${ICONS.zen}</button>
+          <button class="icon-btn" data-action="prompt-menu" data-id="${p.id}" title="More">${ICONS.more}</button>
+        </div>
+        <div class="editor-toolbar" id="editorToolbar">${renderEditorToolbar()}</div>
+        <div class="editor-body-scroll">
+          <div class="editor-content" id="editorContent" contenteditable="true" data-placeholder="Start writing your prompt… use {{variable}} for reusable placeholders.">${Utils.sanitizeHtml(p.content)}</div>
+        </div>
+        <div class="editor-footer">
+          <span id="editorWordCount">${Utils.wordCount(p.content)} words</span>
+          <span id="editorCharCount">${Utils.charCount(p.content)} characters</span>
+          <span id="editorReadTime">~${Utils.readingTime(p.content)} min read</span>
+          <div class="main-header-spacer"></div>
+          <div class="autosave-indicator"><span class="statusbar-dot" id="editorSaveDot"></span><span id="editorSaveLabel">All changes saved</span></div>
+        </div>
+      </div>
+    </div>
+    <button class="icon-btn zen-exit-hint" data-action="toggle-zen" hidden id="zenExitBtn" title="Exit focus mode">${ICONS.close}</button>
+  `;
+
+  const content = document.getElementById('editorContent');
+  content.addEventListener('input', onEditorInput);
+  content.addEventListener('paste', onEditorPaste);
+  content.addEventListener('keydown', onEditorKeydown);
+  document.getElementById('editorTitleInput').addEventListener('input', onEditorTitleInput);
+  document.getElementById('editorToolbar').querySelectorAll('[data-cmd]').forEach(btn => btn.addEventListener('click', onToolbarCommand));
+  document.getElementById('editorToolbar').querySelectorAll('[data-action]').forEach(btn => btn.addEventListener('click', handleActionClick));
+  root.querySelectorAll('.editor-topbar [data-action]').forEach(btn => btn.addEventListener('click', handleActionClick));
+  document.getElementById('zenExitBtn').hidden = !UI.zen;
+  document.body.classList.toggle('zen', UI.zen);
+}
+
+function renderEditorToolbar() {
+  const grp = (...items) => items.join('');
+  const btn = (cmd, icon, title, arg) => `<button class="icon-btn sm" data-cmd="${cmd}" ${arg ? `data-arg="${arg}"` : ''} title="${title}">${icon}</button>`;
+  return grp(
+    btn('formatBlock', ICONS.h1, 'Heading', 'H2'),
+    btn('bold', ICONS.bold, 'Bold (Ctrl+B)'),
+    btn('italic', ICONS.italic, 'Italic (Ctrl+I)'),
+    btn('underline', ICONS.underline, 'Underline (Ctrl+U)'),
+    '<span class="editor-toolbar-sep"></span>',
+    btn('insertUnorderedList', ICONS.listUl, 'Bulleted list'),
+    btn('insertOrderedList', ICONS.listOl, 'Numbered list'),
+    btn('taskList', ICONS.taskList, 'Task list'),
+    btn('blockquote', ICONS.quote, 'Quote'),
+    '<span class="editor-toolbar-sep"></span>',
+    btn('inlineCode', ICONS.code, 'Inline code'),
+    btn('codeBlock', ICONS.codeBlock, 'Code block'),
+    btn('insertLink', ICONS.link, 'Link'),
+    btn('insertTable', ICONS.table, 'Table'),
+    btn('insertHorizontalRule', ICONS.hr, 'Divider'),
+    '<span class="editor-toolbar-sep"></span>',
+    btn('undo', ICONS.undo, 'Undo (Ctrl+Z)'),
+    btn('redo', ICONS.redo, 'Redo (Ctrl+Shift+Z)'),
+    '<span class="editor-toolbar-sep"></span>',
+    `<button class="icon-btn sm" data-action="open-framework-menu" title="Insert prompt framework">${ICONS.wand}</button>`
+  );
+}
+
+function focusEditor() { document.getElementById('editorContent').focus(); }
+
+function onToolbarCommand(e) {
+  const cmd = e.currentTarget.dataset.cmd;
+  const arg = e.currentTarget.dataset.arg;
+  focusEditor();
+  switch (cmd) {
+    case 'bold': case 'italic': case 'underline': case 'insertUnorderedList':
+    case 'insertOrderedList': case 'insertHorizontalRule': case 'undo': case 'redo':
+      document.execCommand(cmd, false, null); break;
+    case 'formatBlock':
+      document.execCommand('formatBlock', false, arg); break;
+    case 'blockquote':
+      document.execCommand('formatBlock', false, 'BLOCKQUOTE'); break;
+    case 'inlineCode': {
+      const sel = window.getSelection();
+      const text = sel && sel.toString() ? sel.toString() : 'code';
+      document.execCommand('insertHTML', false, `<code>${Utils.escapeHtml(text)}</code>&nbsp;`);
+      break;
+    }
+    case 'codeBlock': {
+      const sel = window.getSelection();
+      const text = sel && sel.toString() ? sel.toString() : '';
+      document.execCommand('insertHTML', false, `<pre><code>${Utils.escapeHtml(text)}</code></pre><p><br></p>`);
+      break;
+    }
+    case 'taskList':
+      document.execCommand('insertHTML', false, `<div class="task-item"><input type="checkbox"> <span>New task</span></div>`);
+      break;
+    case 'insertLink': {
+      const url = prompt('Link URL:', 'https://');
+      if (url) document.execCommand('createLink', false, url);
+      break;
+    }
+    case 'insertTable': {
+      const rows = 3, cols = 3;
+      let html = '<table>';
+      for (let r = 0; r < rows; r++) { html += '<tr>'; for (let c = 0; c < cols; c++) html += r === 0 ? '<th>Header</th>' : '<td>Cell</td>'; html += '</tr>'; }
+      html += '</table><p><br></p>';
+      document.execCommand('insertHTML', false, html);
+      break;
+    }
+  }
+  onEditorInput();
+}
+
+function onEditorKeydown(e) {
+  const mod = e.metaKey || e.ctrlKey;
+  if (!mod) return;
+  const k = e.key.toLowerCase();
+  if (k === 'b') { e.preventDefault(); document.execCommand('bold'); onEditorInput(); }
+  else if (k === 'i') { e.preventDefault(); document.execCommand('italic'); onEditorInput(); }
+  else if (k === 'u') { e.preventDefault(); document.execCommand('underline'); onEditorInput(); }
+  else if (k === 's') { e.preventDefault(); manualSaveVersion(); }
+}
+
+function onEditorPaste(e) {
+  e.preventDefault();
+  const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+  document.execCommand('insertText', false, text);
+}
+
+const onEditorInput = Utils.debounce(function () {
+  const p = getActivePrompt();
+  if (!p) return;
+  const html = Utils.sanitizeHtml(document.getElementById('editorContent').innerHTML);
+  p.content = html;
+  p.updatedAt = Date.now();
+  p.editCount = (p.editCount || 0) + 1;
+  UI.editorDirty = true;
+  document.getElementById('editorWordCount').textContent = Utils.wordCount(html) + ' words';
+  document.getElementById('editorCharCount').textContent = Utils.charCount(html) + ' characters';
+  document.getElementById('editorReadTime').textContent = '~' + Utils.readingTime(html) + ' min read';
+  scheduleSave();
+  refreshContextStatsIfOpen();
+}, 400);
+
+function onEditorTitleInput(e) {
+  const p = getActivePrompt();
+  if (!p) return;
+  p.title = e.target.value || 'Untitled Prompt';
+  p.updatedAt = Date.now();
+  scheduleSave();
+}
+
+function manualSaveVersion() {
+  const p = getActivePrompt();
+  if (!p) return;
+  p.version = (p.version || 1) + 1;
+  DB.versions.push(createVersionSnapshot(p, 'Manual checkpoint'));
+  trimVersions(p.id);
+  logActivity('edited', p.id, p.title);
+  scheduleSave();
+  showToast('Version saved · v' + p.version, 'success');
+  if (UI.contextTab === 'history') renderContextPanel();
+}
+
+function trimVersions(promptId) {
+  const versions = DB.versions.filter(v => v.promptId === promptId).sort((a, b) => a.versionNumber - b.versionNumber);
+  if (versions.length > MAX_VERSIONS_PER_PROMPT) {
+    const toRemove = versions.slice(0, versions.length - MAX_VERSIONS_PER_PROMPT);
+    const removeIds = new Set(toRemove.map(v => v.id));
+    DB.versions = DB.versions.filter(v => !removeIds.has(v.id));
+  }
+}
+
+function refreshContextStatsIfOpen() {
+  if (UI.view === 'editor' && UI.contextTab === 'stats') renderContextPanel();
+}
+
+/* ---------------------------------------------------------------
+   CONTEXT PANEL
+   --------------------------------------------------------------- */
+function renderContextPanel() {
+  const el = document.getElementById('contextPanel');
+  const p = getActivePrompt();
+  if (!p) { el.innerHTML = ''; return; }
+  const tabs = [['meta', 'Details'], ['stats', 'Stats'], ['history', 'History'], ['variables', 'Variables']];
+  el.innerHTML = `
+    <div class="context-tabs">${tabs.map(([id, label]) => `<button class="context-tab ${UI.contextTab === id ? 'active' : ''}" data-action="set-context-tab" data-tab="${id}">${label}</button>`).join('')}</div>
+    <div class="context-scroll" id="contextScroll"></div>
+  `;
+  const scroll = document.getElementById('contextScroll');
+  if (UI.contextTab === 'meta') scroll.innerHTML = renderMetaTab(p);
+  else if (UI.contextTab === 'stats') scroll.innerHTML = renderStatsTab(p);
+  else if (UI.contextTab === 'history') scroll.innerHTML = renderHistoryTab(p);
+  else scroll.innerHTML = renderVariablesTab(p);
+  el.querySelectorAll('[data-action]').forEach(b => b.addEventListener('click', handleActionClick));
+  bindContextTabEvents(p);
+}
+
+function renderMetaTab(p) {
+  const ws = getCurrentWorkspace();
+  const cats = getWorkspaceCategories(ws.id);
+  return `
+    <div class="context-group">
+      <div class="context-group-title">Category</div>
+      <select class="select" id="metaCategory">
+        <option value="">None</option>
+        ${cats.map(c => `<option value="${c.id}" ${p.categoryId === c.id ? 'selected' : ''}>${Utils.escapeHtml(c.name)}</option>`).join('')}
+      </select>
+    </div>
+    <div class="context-group">
+      <div class="context-group-title">Description</div>
+      <textarea class="textarea" id="metaDescription" style="font-family:var(--font-ui);min-height:56px;" placeholder="One-line summary for cards and search…">${Utils.escapeHtml(p.description)}</textarea>
+    </div>
+    <div class="context-group">
+      <div class="context-group-title">Tags</div>
+      <input class="input" id="metaTags" placeholder="comma, separated, tags" value="${Utils.escapeHtml((p.tags || []).join(', '))}"/>
+    </div>
+    <div class="context-group">
+      <div class="context-group-title">Target Models</div>
+      <div class="prompt-card-tags" id="metaTargetModels">
+        ${TARGET_MODEL_OPTIONS.map(m => `<button class="chip ${((p.targetModels||[]).includes(m)) ? 'tag' : ''}" data-action="toggle-target-model" data-model="${m}">${m}</button>`).join('')}
+      </div>
+    </div>
+    <div class="context-group">
+      <div class="context-group-title">Priority</div>
+      <select class="select" id="metaPriority">${PRIORITY_LEVELS.map(l => `<option value="${l.id}" ${p.priority === l.id ? 'selected' : ''}>${l.label}</option>`).join('')}</select>
+    </div>
+    <div class="context-group">
+      <div class="context-group-title">Status</div>
+      <select class="select" id="metaStatus">${STATUS_LEVELS.map(l => `<option value="${l.id}" ${p.status === l.id ? 'selected' : ''}>${l.label}</option>`).join('')}</select>
+    </div>
+    <div class="context-group">
+      <div class="context-group-title">Difficulty</div>
+      <select class="select" id="metaDifficulty">${DIFFICULTY_LEVELS.map(l => `<option value="${l.id}" ${p.difficulty === l.id ? 'selected' : ''}>${l.label}</option>`).join('')}</select>
+    </div>
+    <div class="context-group">
+      <div class="context-group-title">Color</div>
+      <div class="swatch-row">${COLOR_OPTIONS.map(c => `<button class="swatch ${p.color === c ? 'selected' : ''}" style="background:${c}" data-action="set-prompt-color" data-color="${c}"></button>`).join('')}</div>
+    </div>
+    <div class="context-group">
+      <div class="context-group-title">Icon</div>
+      <div class="icon-grid">${ICON_OPTIONS.map(ic => `<button class="icon-grid-item ${p.icon === ic ? 'selected' : ''}" data-action="set-prompt-icon" data-icon="${ic}">${ic}</button>`).join('')}</div>
+    </div>
+    <div class="context-group">
+      <div class="context-group-title">Notes</div>
+      <textarea class="textarea" id="metaNotes" style="font-family:var(--font-ui);min-height:70px;" placeholder="Private notes — why this prompt works, when to use it…">${Utils.escapeHtml(p.notes)}</textarea>
+    </div>
+    <div class="context-group">
+      <button class="btn btn-secondary btn-block" data-action="move-prompt">${ICONS.folderPlus} Move to folder…</button>
+    </div>
+    <div class="context-group">
+      <button class="btn btn-ghost btn-block" data-action="archive-prompt" data-id="${p.id}" style="justify-content:flex-start;">${ICONS.archive} ${p.archived ? 'Unarchive' : 'Archive'}</button>
+      <button class="btn btn-ghost btn-block" data-action="trash-prompt" data-id="${p.id}" style="justify-content:flex-start;color:var(--danger);">${ICONS.trash} Move to Trash</button>
+    </div>
+  `;
+}
+
+function bindContextTabEvents(p) {
+  const byId = id => document.getElementById(id);
+  if (byId('metaCategory')) byId('metaCategory').addEventListener('change', e => { p.categoryId = e.target.value || null; p.updatedAt = Date.now(); scheduleSave(); renderMain(); });
+  if (byId('metaDescription')) byId('metaDescription').addEventListener('input', Utils.debounce(e => { p.description = e.target.value; scheduleSave(); }, 300));
+  if (byId('metaTags')) byId('metaTags').addEventListener('input', Utils.debounce(e => { p.tags = e.target.value.split(',').map(t => t.trim().toLowerCase()).filter(Boolean); scheduleSave(); renderSidebar(); }, 300));
+  if (byId('metaPriority')) byId('metaPriority').addEventListener('change', e => { p.priority = e.target.value; scheduleSave(); });
+  if (byId('metaStatus')) byId('metaStatus').addEventListener('change', e => { p.status = e.target.value; scheduleSave(); });
+  if (byId('metaDifficulty')) byId('metaDifficulty').addEventListener('change', e => { p.difficulty = e.target.value; scheduleSave(); });
+  if (byId('metaNotes')) byId('metaNotes').addEventListener('input', Utils.debounce(e => { p.notes = e.target.value; scheduleSave(); }, 300));
+  document.querySelectorAll('[data-action="toggle-target-model"]').forEach(btn => btn.addEventListener('click', e => {
+    const m = e.currentTarget.dataset.model;
+    p.targetModels = p.targetModels || [];
+    const i = p.targetModels.indexOf(m);
+    if (i >= 0) p.targetModels.splice(i, 1); else p.targetModels.push(m);
+    scheduleSave(); renderContextPanel();
+  }));
+}
+
+function renderStatsTab(p) {
+  return `
+    <div class="context-group">
+      <div class="context-group-title">Content</div>
+      <div class="context-stat-row"><span>Words</span><span>${Utils.wordCount(p.content)}</span></div>
+      <div class="context-stat-row"><span>Characters</span><span>${Utils.charCount(p.content)}</span></div>
+      <div class="context-stat-row"><span>Reading time</span><span>~${Utils.readingTime(p.content)} min</span></div>
+    </div>
+    <div class="context-group">
+      <div class="context-group-title">Usage</div>
+      <div class="context-stat-row"><span>Copied</span><span>${p.copyCount || 0}×</span></div>
+      <div class="context-stat-row"><span>Edits</span><span>${p.editCount || 0}</span></div>
+      <div class="context-stat-row"><span>Current version</span><span>v${p.version}</span></div>
+    </div>
+    <div class="context-group">
+      <div class="context-group-title">Timeline</div>
+      <div class="context-stat-row"><span>Created</span><span>${Utils.formatDate(p.createdAt)}</span></div>
+      <div class="context-stat-row"><span>Last edited</span><span>${Utils.formatDate(p.updatedAt)}</span></div>
+    </div>
+    <div class="context-group">
+      <div class="context-group-title">Prompt Quality Checklist</div>
+      ${renderQualityChecklist(p)}
+    </div>
+  `;
+}
+
+function renderQualityChecklist(p) {
+  const text = Utils.stripHtml(p.content);
+  const checks = [
+    { pass: text.length > 0, label: 'Has content' },
+    { pass: !!p.description, label: 'Has a short description' },
+    { pass: (p.tags || []).length > 0, label: 'Tagged for search' },
+    { pass: !!p.categoryId, label: 'Assigned a category' },
+    { pass: /\b(you are|act as|role:)\b/i.test(text) || text.length < 40, label: 'Defines a role or persona' },
+    { pass: /(format|output|respond|structure)/i.test(text), label: 'Specifies an output format' },
+    { pass: Utils.wordCount(p.content) >= 8, label: 'Not too short to be reusable' }
+  ];
+  return checks.map(c => `<div class="checklist-row"><span class="checklist-icon ${c.pass ? 'pass' : 'warn'}">${c.pass ? ICONS.checkCircle : ICONS.alertCircle}</span><span>${c.label}</span></div>`).join('');
+}
+
+function renderHistoryTab(p) {
+  const versions = getPromptVersions(p.id);
+  if (!versions.length) {
+    return `<div class="empty-mini">No saved checkpoints yet. Press <span class="kbd-key">⌘S</span> or wait for autosave to create your first version.</div>
+      <button class="btn btn-secondary btn-block" style="margin-top:12px;" data-action="manual-save-version">Save a checkpoint now</button>`;
+  }
+  const entries = versions.map((v, i) => `
+    <div class="ledger-entry ${i === 0 ? 'current' : ''}" data-action="view-version" data-id="${v.id}">
+      <div class="ledger-stamp">${v.versionNumber}</div>
+      <div class="ledger-body">
+        <div class="ledger-title">${v.label || ('Version ' + v.versionNumber)}${i === 0 ? ' <span class="chip status-active">current</span>' : ''}</div>
+        <div class="ledger-time">${Utils.formatDateTime(v.createdAt)}</div>
+        <div class="ledger-meta">${v.wordCount}w · ${v.charCount}ch</div>
+        ${i < versions.length - 1 ? `<div class="ledger-actions">
+          <button class="btn btn-ghost btn-sm" data-action="diff-versions" data-newer="${v.id}" data-older="${versions[i+1].id}" data-stop="1">Compare to previous</button>
+          <button class="btn btn-ghost btn-sm" data-action="restore-version" data-id="${v.id}" data-stop="1">Restore</button>
+        </div>` : ''}
+      </div>
+    </div>`).join('');
+  return `<button class="btn btn-secondary btn-block" style="margin-bottom:16px;" data-action="manual-save-version">Save a checkpoint now</button><div class="ledger">${entries}</div>`;
+}
+
+function renderVariablesTab(p) {
+  const vars = Utils.extractVariables(p.content);
+  if (!vars.length) {
+    return `<div class="empty-mini">No <span class="mono">{{variables}}</span> detected yet. Add placeholders like <span class="mono">{{topic}}</span> or <span class="mono">{{tone:friendly}}</span> to your prompt and they'll show up here — and you'll be asked to fill them in whenever you copy this prompt.</div>`;
+  }
+  return `<div class="context-group-title">Detected placeholders</div>` + vars.map(v => `
+    <div class="var-row"><span class="var-chip-name">{{${Utils.escapeHtml(v.name)}}}</span>${v.default ? `<span class="text-xs text-tertiary">default: "${Utils.escapeHtml(v.default)}"</span>` : ''}</div>
+  `).join('') + `<div class="text-xs text-tertiary" style="margin-top:12px;">These fill in automatically when you copy this prompt.</div>`;
+}
+
+/* ---------------------------------------------------------------
+   TOASTS
+   --------------------------------------------------------------- */
+function showToast(msg, kind, actionLabel, actionFn) {
+  const stack = document.getElementById('toastStack');
+  const el = document.createElement('div');
+  el.className = 'toast' + (kind ? ' ' + kind : '');
+  el.innerHTML = `<span class="toast-dot"></span><span>${Utils.escapeHtml(msg)}</span>${actionLabel ? `<span class="toast-action">${Utils.escapeHtml(actionLabel)}</span>` : ''}`;
+  if (actionLabel && actionFn) el.querySelector('.toast-action').addEventListener('click', () => { actionFn(); el.remove(); });
+  stack.appendChild(el);
+  setTimeout(() => { el.style.transition = 'opacity .25s'; el.style.opacity = '0'; setTimeout(() => el.remove(), 260); }, 3400);
+}
+
+/* ---------------------------------------------------------------
+   GENERIC MODAL SYSTEM
+   --------------------------------------------------------------- */
+function openModal(innerHtml, opts) {
+  closeModal();
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+  backdrop.id = 'activeModalBackdrop';
+  backdrop.innerHTML = `<div class="modal ${opts && opts.wide ? 'wide' : ''} ${opts && opts.narrow ? 'narrow' : ''}">${innerHtml}</div>`;
+  backdrop.addEventListener('mousedown', e => { if (e.target === backdrop) closeModal(); });
+  document.body.appendChild(backdrop);
+  backdrop.querySelectorAll('[data-action]').forEach(el => el.addEventListener('click', handleActionClick));
+  backdrop.querySelectorAll('[data-close-modal]').forEach(el => el.addEventListener('click', closeModal));
+  const firstInput = backdrop.querySelector('input, textarea, select');
+  if (firstInput && !(opts && opts.noAutofocus)) setTimeout(() => firstInput.focus(), 30);
+  return backdrop;
+}
+function closeModal() {
+  const el = document.getElementById('activeModalBackdrop');
+  if (el) el.remove();
+}
+function modalShell(title, bodyHtml, footerHtml) {
+  return `<div class="modal-header"><div class="modal-title">${title}</div><button class="icon-btn" data-close-modal>${ICONS.close}</button></div>
+    <div class="modal-body">${bodyHtml}</div>
+    ${footerHtml ? `<div class="modal-footer">${footerHtml}</div>` : ''}`;
+}
+function confirmModal(title, message, confirmLabel, onConfirm, danger) {
+  const backdrop = openModal(modalShell(title,
+    `<p class="text-sm text-secondary">${message}</p>`,
+    `<button class="btn btn-secondary" data-close-modal>Cancel</button><button class="btn ${danger ? 'btn-danger' : 'btn-primary'}" id="confirmModalBtn">${confirmLabel}</button>`
+  ), { narrow: true });
+  backdrop.querySelector('#confirmModalBtn').addEventListener('click', () => { onConfirm(); closeModal(); });
+}
+
+/* ---------------------------------------------------------------
+   WORKSPACE MODALS
+   --------------------------------------------------------------- */
+function openWorkspaceModal(existing) {
+  const isEdit = !!existing;
+  const state = { icon: existing ? existing.icon : WORKSPACE_ICON_DEFAULT, color: existing ? existing.color : WORKSPACE_COLOR_DEFAULT };
+  const body = `
+    <div class="field"><span class="field-label">Name</span><input class="input" id="wsNameInput" placeholder="e.g. Coding, Marketing, School" value="${isEdit ? Utils.escapeHtml(existing.name) : ''}"/></div>
+    <div class="field"><span class="field-label">Icon</span><div class="icon-grid" id="wsIconGrid">${ICON_OPTIONS.map(ic => `<button class="icon-grid-item ${ic === state.icon ? 'selected' : ''}" data-icon="${ic}">${ic}</button>`).join('')}</div></div>
+    <div class="field"><span class="field-label">Color</span><div class="swatch-row" id="wsColorRow">${COLOR_OPTIONS.map(c => `<button class="swatch ${c === state.color ? 'selected' : ''}" style="background:${c}" data-color="${c}"></button>`).join('')}</div></div>
+  `;
+  const footer = `<button class="btn btn-secondary" data-close-modal>Cancel</button><button class="btn btn-primary" id="wsSaveBtn">${isEdit ? 'Save Changes' : 'Create Workspace'}</button>`;
+  const backdrop = openModal(modalShell(isEdit ? 'Edit Workspace' : 'New Workspace', body, footer));
+  backdrop.querySelectorAll('#wsIconGrid button').forEach(b => b.addEventListener('click', () => {
+    state.icon = b.dataset.icon;
+    backdrop.querySelectorAll('#wsIconGrid button').forEach(x => x.classList.remove('selected'));
+    b.classList.add('selected');
+  }));
+  backdrop.querySelectorAll('#wsColorRow button').forEach(b => b.addEventListener('click', () => {
+    state.color = b.dataset.color;
+    backdrop.querySelectorAll('#wsColorRow button').forEach(x => x.classList.remove('selected'));
+    b.classList.add('selected');
+  }));
+  backdrop.querySelector('#wsSaveBtn').addEventListener('click', () => {
+    const name = backdrop.querySelector('#wsNameInput').value.trim() || 'Untitled Workspace';
+    if (isEdit) { existing.name = name; existing.icon = state.icon; existing.color = state.color; }
+    else {
+      const ws = createWorkspace(name, state.icon, state.color);
+      const folder = createFolder(ws.id, null, 'General');
+      DB.workspaces.push(ws); DB.folders.push(folder);
+      DB.currentWorkspaceId = ws.id; DB.lastOpenedFolderId = folder.id;
+      UI.activeFolderId = null; UI.smartView = null; UI.view = 'dashboard';
+    }
+    scheduleSave(); closeModal(); render();
+    showToast(isEdit ? 'Workspace updated' : 'Workspace created', 'success');
+  });
+}
+
+function openWorkspaceSwitcherModal() {
+  const body = `<div class="mini-list" style="margin:0;">${renderWorkspaceSwitcherList()}</div>`;
+  const footer = `<button class="btn btn-secondary btn-block" data-action="new-workspace" data-stop="1">${ICONS.plus} New Workspace</button>`;
+  openModal(modalShell('Switch Workspace', body, footer), { });
+}
+
+/* ---------------------------------------------------------------
+   FOLDER MODALS
+   --------------------------------------------------------------- */
+function openFolderModal(existing, parentId) {
+  const isEdit = !!existing;
+  const state = { icon: existing ? existing.icon : FOLDER_ICON_DEFAULT, color: existing ? existing.color : FOLDER_COLOR_DEFAULT };
+  const body = `
+    <div class="field"><span class="field-label">Name</span><input class="input" id="fdNameInput" placeholder="e.g. Client Emails" value="${isEdit ? Utils.escapeHtml(existing.name) : ''}"/></div>
+    <div class="field"><span class="field-label">Icon</span><div class="icon-grid" id="fdIconGrid">${ICON_OPTIONS.map(ic => `<button class="icon-grid-item ${ic === state.icon ? 'selected' : ''}" data-icon="${ic}">${ic}</button>`).join('')}</div></div>
+    <div class="field"><span class="field-label">Color</span><div class="swatch-row" id="fdColorRow">${COLOR_OPTIONS.map(c => `<button class="swatch ${c === state.color ? 'selected' : ''}" style="background:${c}" data-color="${c}"></button>`).join('')}</div></div>
+  `;
+  const footer = `<button class="btn btn-secondary" data-close-modal>Cancel</button><button class="btn btn-primary" id="fdSaveBtn">${isEdit ? 'Save Changes' : 'Create Folder'}</button>`;
+  const backdrop = openModal(modalShell(isEdit ? 'Edit Folder' : 'New Folder', body, footer));
+  backdrop.querySelectorAll('#fdIconGrid button').forEach(b => b.addEventListener('click', () => { state.icon = b.dataset.icon; backdrop.querySelectorAll('#fdIconGrid button').forEach(x => x.classList.remove('selected')); b.classList.add('selected'); }));
+  backdrop.querySelectorAll('#fdColorRow button').forEach(b => b.addEventListener('click', () => { state.color = b.dataset.color; backdrop.querySelectorAll('#fdColorRow button').forEach(x => x.classList.remove('selected')); b.classList.add('selected'); }));
+  backdrop.querySelector('#fdSaveBtn').addEventListener('click', () => {
+    const name = backdrop.querySelector('#fdNameInput').value.trim() || 'Untitled Folder';
+    if (isEdit) { existing.name = name; existing.icon = state.icon; existing.color = state.color; existing.updatedAt = Date.now(); }
+    else {
+      const ws = getCurrentWorkspace();
+      const folder = createFolder(ws.id, parentId || null, name, state.icon, state.color);
+      DB.folders.push(folder);
+      if (parentId) UI.expandedFolders.add(parentId);
+    }
+    scheduleSave(); closeModal(); render();
+    showToast(isEdit ? 'Folder updated' : 'Folder created', 'success');
+  });
+}
+
+function openFolderContextMenu(folderId, anchorEl) {
+  const folder = DB.folders.find(f => f.id === folderId);
+  if (!folder) return;
+  const items = [
+    { icon: ICONS.edit, label: 'Rename & customize', action: () => openFolderModal(folder) },
+    { icon: ICONS.folderPlus, label: 'New subfolder', action: () => openFolderModal(null, folder.id) },
+    { icon: folder.pinned ? ICONS.pinFilled : ICONS.pin, label: folder.pinned ? 'Unpin' : 'Pin', action: () => { folder.pinned = !folder.pinned; scheduleSave(); render(); } },
+    { icon: folder.favorite ? ICONS.starFilled : ICONS.star, label: folder.favorite ? 'Unfavorite' : 'Favorite', action: () => { folder.favorite = !folder.favorite; scheduleSave(); render(); } },
+    { icon: ICONS.archive, label: folder.archived ? 'Unarchive' : 'Archive', action: () => { folder.archived = !folder.archived; scheduleSave(); render(); } },
+    { icon: ICONS.trash, label: 'Delete folder…', danger: true, action: () => confirmDeleteFolder(folder) }
+  ];
+  openContextMenu(items, anchorEl);
+}
+
+function confirmDeleteFolder(folder) {
+  const count = DB.prompts.filter(p => p.folderId === folder.id).length;
+  const childCount = DB.folders.filter(f => f.parentId === folder.id).length;
+  confirmModal('Delete this folder?',
+    `"${Utils.escapeHtml(folder.name)}" ${count ? `contains ${count} prompt${count === 1 ? '' : 's'}, which will move to the workspace's first remaining folder.` : 'is empty.'} ${childCount ? `Its ${childCount} subfolder(s) will move up one level.` : ''}`,
+    'Delete Folder', () => {
+      const ws = getCurrentWorkspace();
+      const fallback = DB.folders.find(f => f.workspaceId === ws.id && f.id !== folder.id && !f.archived);
+      DB.prompts.filter(p => p.folderId === folder.id).forEach(p => { p.folderId = fallback ? fallback.id : null; });
+      DB.folders.filter(f => f.parentId === folder.id).forEach(f => { f.parentId = folder.parentId; });
+      DB.folders = DB.folders.filter(f => f.id !== folder.id);
+      if (UI.activeFolderId === folder.id) { UI.activeFolderId = null; UI.view = 'dashboard'; }
+      scheduleSave(); render();
+      showToast('Folder deleted', 'success');
+    }, true);
+}
+
+function openContextMenu(items, anchorEl) {
+  document.querySelectorAll('.ctx-menu').forEach(m => m.remove());
+  const rect = anchorEl.getBoundingClientRect();
+  const menu = document.createElement('div');
+  menu.className = 'ctx-menu';
+  menu.innerHTML = items.map((it, i) => it === null ? '<div class="ctx-sep"></div>' : `<button class="ctx-item ${it.danger ? 'danger' : ''}" data-idx="${i}">${it.icon || ''}<span>${it.label}</span></button>`).join('');
+  document.body.appendChild(menu);
+  const top = Math.min(rect.bottom + 4, window.innerHeight - menu.offsetHeight - 8);
+  const left = Math.min(rect.left, window.innerWidth - menu.offsetWidth - 8);
+  menu.style.top = top + 'px'; menu.style.left = left + 'px';
+  menu.querySelectorAll('[data-idx]').forEach(btn => btn.addEventListener('click', () => { items[+btn.dataset.idx].action(); menu.remove(); }));
+  setTimeout(() => document.addEventListener('click', function onDoc(e) { if (!menu.contains(e.target)) { menu.remove(); document.removeEventListener('click', onDoc); } }), 0);
+}
+
+/* ---------------------------------------------------------------
+   PROMPT CONTEXT MENU
+   --------------------------------------------------------------- */
+function openPromptContextMenu(promptId, anchorEl) {
+  const p = DB.prompts.find(x => x.id === promptId);
+  if (!p) return;
+  const items = [
+    { icon: ICONS.copy, label: 'Copy', action: () => copyPromptToClipboard(p) },
+    { icon: ICONS.edit, label: 'Open', action: () => openPrompt(p.id) },
+    { icon: p.favorite ? ICONS.starFilled : ICONS.star, label: p.favorite ? 'Unfavorite' : 'Favorite', action: () => toggleField(p, 'favorite') },
+    { icon: p.pinned ? ICONS.pinFilled : ICONS.pin, label: p.pinned ? 'Unpin' : 'Pin', action: () => toggleField(p, 'pinned') },
+    { icon: ICONS.folderPlus, label: 'Move to folder…', action: () => openMovePromptModal(p) },
+    { icon: ICONS.download, label: 'Export as JSON', action: () => exportSinglePrompt(p, 'json') },
+    { icon: ICONS.download, label: 'Export as Markdown', action: () => exportSinglePrompt(p, 'md') },
+    null,
+    { icon: ICONS.archive, label: p.archived ? 'Unarchive' : 'Archive', action: () => toggleField(p, 'archived') },
+    { icon: ICONS.trash, label: 'Move to Trash', danger: true, action: () => trashPrompt(p.id) }
+  ];
+  openContextMenu(items, anchorEl);
+}
+
+function toggleField(p, field) {
+  p[field] = !p[field];
+  p.updatedAt = Date.now();
+  scheduleSave(); render();
+  if (UI.view === 'editor' && UI.activePromptId === p.id) renderEditorView(document.getElementById('mainScroll'));
+}
+
+function openMovePromptModal(p) {
+  const ws = getCurrentWorkspace();
+  const folders = getWorkspaceFolders(ws.id).filter(f => !f.archived);
+  const body = `<div class="mini-list" style="margin:0;">${folders.map(f => `
+    <button class="mini-row" style="width:100%;" data-fid="${f.id}">
+      <div class="mini-row-icon">${f.icon}</div><div class="mini-row-main"><div class="mini-row-title">${Utils.escapeHtml(f.name)}</div></div>
+      ${p.folderId === f.id ? `<span class="mono text-xs" style="color:var(--accent)">✓</span>` : ''}
+    </button>`).join('')}</div>`;
+  const backdrop = openModal(modalShell('Move to Folder', body));
+  backdrop.querySelectorAll('[data-fid]').forEach(btn => btn.addEventListener('click', () => {
+    p.folderId = btn.dataset.fid; p.updatedAt = Date.now(); scheduleSave(); closeModal(); render();
+    showToast('Moved to folder', 'success');
+  }));
+}
+
+/* ---------------------------------------------------------------
+   COPY TO CLIPBOARD (with variable fill-in flow)
+   --------------------------------------------------------------- */
+async function copyTextToClipboard(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); return true; }
+  } catch (e) { /* fall through */ }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    return true;
+  } catch (e) { return false; }
+}
+
+function registerCopy(p) {
+  p.copyCount = (p.copyCount || 0) + 1;
+  logActivity('copied', p.id, p.title);
+  scheduleSave();
+  if (UI.view !== 'editor') renderMain();
+}
+
+async function copyPromptToClipboard(p) {
+  const vars = Utils.extractVariables(p.content);
+  if (!vars.length) {
+    const ok = await copyTextToClipboard(Utils.stripHtml(p.content));
+    if (ok) { registerCopy(p); showToast('Copied to clipboard', 'success'); }
+    else showToast('Could not access clipboard', 'error');
+    return;
+  }
+  openVariableFillModal(p, vars);
+}
+
+function openVariableFillModal(p, vars) {
+  const values = {};
+  const body = `
+    <p class="text-xs text-tertiary" style="margin-bottom:4px;">${vars.length} placeholder${vars.length === 1 ? '' : 's'} found. Fill them in, or leave blank to use defaults.</p>
+    ${vars.map(v => `<div class="field"><span class="field-label">${Utils.escapeHtml(v.name)}</span><input class="input var-fill-input" data-var="${Utils.escapeHtml(v.name)}" placeholder="${v.default ? Utils.escapeHtml(v.default) : '—'}"/></div>`).join('')}
+    <div class="field"><span class="field-label">Preview</span><div class="var-preview" id="varPreviewBox"></div></div>
+  `;
+  const footer = `<button class="btn btn-secondary" data-action="copy-raw-template" data-stop="1">Copy Raw Template</button><div class="main-header-spacer"></div><button class="btn btn-primary" id="varCopyBtn">Copy Filled Prompt</button>`;
+  const backdrop = openModal(modalShell('Fill in Variables', body, footer), { wide: true });
+  const updatePreview = () => { backdrop.querySelector('#varPreviewBox').textContent = Utils.compileTemplate(p.content, values); };
+  backdrop.querySelectorAll('.var-fill-input').forEach(inp => inp.addEventListener('input', e => { values[e.target.dataset.var] = e.target.value; updatePreview(); }));
+  updatePreview();
+  backdrop.querySelector('#varCopyBtn').addEventListener('click', async () => {
+    const ok = await copyTextToClipboard(Utils.compileTemplate(p.content, values));
+    if (ok) { registerCopy(p); showToast('Copied filled prompt', 'success'); closeModal(); }
+    else showToast('Could not access clipboard', 'error');
+  });
+  backdrop.querySelector('[data-action="copy-raw-template"]').addEventListener('click', async () => {
+    const ok = await copyTextToClipboard(Utils.stripHtml(p.content));
+    if (ok) { registerCopy(p); showToast('Copied raw template', 'success'); closeModal(); }
+  });
+}
+
+/* ---------------------------------------------------------------
+   VERSION RESTORE / DIFF
+   --------------------------------------------------------------- */
+function restoreVersion(versionId) {
+  const v = DB.versions.find(x => x.id === versionId);
+  const p = getActivePrompt();
+  if (!v || !p) return;
+  confirmModal('Restore this version?', `This replaces the current content with version ${v.versionNumber} from ${Utils.formatDateTime(v.createdAt)}. Your current content is saved as a new version first, so nothing is lost.`, 'Restore', () => {
+    DB.versions.push(createVersionSnapshot(p, 'Before restore'));
+    p.content = v.content; p.title = v.title || p.title;
+    p.version = p.version + 1; p.updatedAt = Date.now();
+    DB.versions.push(createVersionSnapshot(p, 'Restored from v' + v.versionNumber));
+    trimVersions(p.id);
+    logActivity('restored', p.id, p.title);
+    scheduleSave();
+    renderEditorView(document.getElementById('mainScroll'));
+    renderContextPanel();
+    showToast('Version restored', 'success');
+  });
+}
+
+function viewVersionDetail(versionId) {
+  const v = DB.versions.find(x => x.id === versionId);
+  if (!v) return;
+  const body = `<div class="context-stat-row"><span>Version</span><span>v${v.versionNumber}</span></div>
+    <div class="context-stat-row"><span>Saved</span><span>${Utils.formatDateTime(v.createdAt)}</span></div>
+    <div class="context-stat-row"><span>Length</span><span>${v.wordCount}w / ${v.charCount}ch</span></div>
+    <div class="var-preview" style="margin-top:8px;max-height:320px;">${Utils.escapeHtml(Utils.stripHtml(v.content))}</div>`;
+  openModal(modalShell(v.label || ('Version ' + v.versionNumber), body,
+    `<button class="btn btn-secondary" data-close-modal>Close</button><button class="btn btn-primary" data-action="restore-version" data-id="${v.id}" data-stop="1">Restore this version</button>`), { wide: true });
+}
+
+function diffVersionsModal(olderId, newerId) {
+  const older = DB.versions.find(x => x.id === olderId);
+  const newer = DB.versions.find(x => x.id === newerId);
+  if (!older || !newer) return;
+  const diff = Utils.diffWords(Utils.stripHtml(older.content), Utils.stripHtml(newer.content));
+  const html = diff.map(seg => {
+    if (seg.type === 'add') return `<span class="diff-add">${Utils.escapeHtml(seg.text)}</span>`;
+    if (seg.type === 'del') return `<span class="diff-del">${Utils.escapeHtml(seg.text)}</span>`;
+    return Utils.escapeHtml(seg.text);
+  }).join('');
+  const body = `<p class="text-xs text-tertiary">Comparing v${older.versionNumber} → v${newer.versionNumber}. <span class="diff-add" style="padding:0 3px;">Added</span> · <span class="diff-del" style="padding:0 3px;">Removed</span></p>
+    <div class="diff-view">${html}</div>`;
+  openModal(modalShell('Version Comparison', body, `<button class="btn btn-secondary" data-close-modal>Close</button>`), { wide: true });
+}
+
+/* ---------------------------------------------------------------
+   PROMPT FRAMEWORK INSERT MENU
+   --------------------------------------------------------------- */
+function openFrameworkMenu(anchorEl) {
+  const items = Object.entries(PROMPT_FRAMEWORKS).map(([key, f]) => ({
+    icon: ICONS.wand, label: f.label, action: () => {
+      focusEditor();
+      document.execCommand('insertHTML', false, f.html);
+      onEditorInput();
+    }
+  }));
+  openContextMenu(items, anchorEl);
+}
+
+/* ---------------------------------------------------------------
+   IMPORT / EXPORT (JSON backup — the safety net for local-only storage)
+   --------------------------------------------------------------- */
+function openImportExportModal() {
+  const body = `
+    <div class="context-group">
+      <div class="context-group-title">Export</div>
+      <p class="text-xs text-tertiary" style="margin-bottom:10px;">Everything lives only in this browser. Export regularly so you always have a copy.</p>
+      <button class="btn btn-secondary btn-block" data-action="export-backup" data-stop="1">${ICONS.download} Download Full Backup (.json)</button>
+    </div>
+    <div class="context-group">
+      <div class="context-group-title">Import</div>
+      <p class="text-xs text-tertiary" style="margin-bottom:10px;">Restore from a Prompt Space backup file. Choose whether to merge with or replace what's currently here.</p>
+      <input type="file" accept=".json,application/json" id="importFileInput" style="display:none;"/>
+      <div class="filter-bar">
+        <button class="btn btn-secondary" data-action="trigger-import" data-mode="merge" data-stop="1">Merge</button>
+        <button class="btn btn-secondary" data-action="trigger-import" data-mode="replace" data-stop="1">Replace Everything</button>
+      </div>
+    </div>
+  `;
+  const backdrop = openModal(modalShell('Backup & Restore', body, `<button class="btn btn-secondary" data-close-modal>Close</button>`));
+  backdrop.querySelectorAll('[data-action="trigger-import"]').forEach(btn => btn.addEventListener('click', () => {
+    const input = backdrop.querySelector('#importFileInput');
+    input.onchange = () => handleImportFile(input.files[0], btn.dataset.mode);
+    input.click();
+  }));
+}
+
+function exportFullBackup() {
+  const payload = { app: 'PromptSpace', version: APP_VERSION, exportedAt: Date.now(), db: DB };
+  Utils.download(`prompt-space-backup-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(payload, null, 2));
+  showToast('Backup downloaded', 'success');
+}
+
+function exportSinglePrompt(p, format) {
+  const safeName = p.title.replace(/[^a-z0-9\-_ ]/gi, '').trim().slice(0, 60) || 'prompt';
+  if (format === 'json') {
+    Utils.download(`${safeName}.json`, JSON.stringify(p, null, 2));
+  } else {
+    const md = `# ${p.title}\n\n${p.description ? p.description + '\n\n' : ''}${Utils.stripHtml(p.content)}\n`;
+    Utils.download(`${safeName}.md`, md, 'text/markdown');
+  }
+  showToast('Exported ' + p.title, 'success');
+}
+
+function handleImportFile(file, mode) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      const incoming = parsed.db || parsed;
+      if (!incoming || !Array.isArray(incoming.workspaces)) throw new Error('Not a recognized backup file');
+      if (mode === 'replace') {
+        DB = incoming;
+      } else {
+        DB.workspaces.push(...incoming.workspaces.filter(w => !DB.workspaces.some(x => x.id === w.id)));
+        DB.folders.push(...(incoming.folders || []).filter(f => !DB.folders.some(x => x.id === f.id)));
+        DB.prompts.push(...(incoming.prompts || []).filter(p => !DB.prompts.some(x => x.id === p.id)));
+        DB.versions.push(...(incoming.versions || []).filter(v => !DB.versions.some(x => x.id === v.id)));
+      }
+      scheduleSave(); closeModal(); render();
+      showToast('Import complete', 'success');
+    } catch (e) {
+      showToast('Could not read that file: ' + e.message, 'error');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function exportBulkSelection() {
+  const ws = getCurrentWorkspace();
+  const list = DB.prompts.filter(p => UI.selectedIds.has(p.id));
+  Utils.download(`prompt-space-selection-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify(list, null, 2));
+  showToast(`Exported ${list.length} prompt${list.length===1?'':'s'}`, 'success');
+}
+
+/* ---------------------------------------------------------------
+   SETTINGS MODAL
+   --------------------------------------------------------------- */
+const ACCENT_OPTIONS = [
+  { id: 'quill', label: 'Quill (default)', hex: '#3457D5' },
+  { id: 'moss', label: 'Moss', hex: '#3F7A5E' },
+  { id: 'clay', label: 'Clay', hex: '#B5503E' },
+  { id: 'brass', label: 'Brass', hex: '#AB7A2E' },
+  { id: 'violet', label: 'Violet', hex: '#6E56CF' }
+];
+
+function openSettingsModal() {
+  const s = DB.settings;
+  const body = `
+    <div class="context-group">
+      <div class="context-group-title">Appearance</div>
+      <div class="field"><span class="field-label">Theme</span>
+        <div class="segmented" id="themeSeg">
+          <button data-v="light" class="${s.theme==='light'?'active':''}">${ICONS.sun} Light</button>
+          <button data-v="dark" class="${s.theme==='dark'?'active':''}">${ICONS.moon} Dark</button>
+          <button data-v="system" class="${s.theme==='system'?'active':''}">Auto</button>
+        </div>
+      </div>
+      <div class="field"><span class="field-label">Accent Color</span>
+        <div class="swatch-row">${ACCENT_OPTIONS.map(a => `<button class="swatch ${s.accent===a.id?'selected':''}" style="background:${a.hex}" data-accent="${a.id}" title="${a.label}"></button>`).join('')}</div>
+      </div>
+      <div class="field"><span class="field-label">Default view</span>
+        <div class="segmented" id="viewSeg">
+          <button data-v="grid" class="${s.defaultView==='grid'?'active':''}">${ICONS.grid} Grid</button>
+          <button data-v="list" class="${s.defaultView==='list'?'active':''}">${ICONS.list} List</button>
+        </div>
+      </div>
+    </div>
+    <div class="context-group">
+      <div class="context-group-title">Data</div>
+      <div class="field"><span class="field-label">Keep deleted prompts in Trash for</span>
+        <select class="select" id="trashRetentionSelect">
+          ${[7,14,30,60,90].map(d => `<option value="${d}" ${s.trashRetentionDays===d?'selected':''}>${d} days</option>`).join('')}
+        </select>
+      </div>
+      <button class="btn btn-secondary btn-block" data-action="open-import-export" data-stop="1">${ICONS.download} Backup & Restore</button>
+    </div>
+    <div class="context-group">
+      <div class="context-group-title">About</div>
+      <p class="text-xs text-tertiary">Prompt Space v${APP_VERSION} · Built by HistoryYuvraj<br>No servers, no accounts, no tracking — everything stays on this device.</p>
+      <div class="filter-bar" style="margin-top:8px;">
+        <a class="btn btn-secondary btn-sm" href="credits.html" target="_blank">Credits</a>
+        <a class="btn btn-secondary btn-sm" href="terms-of-use.html" target="_blank">Terms of Use</a>
+        <button class="btn btn-secondary btn-sm" data-action="open-shortcuts" data-stop="1">${ICONS.keyboard} Shortcuts</button>
+      </div>
+    </div>
+  `;
+  const backdrop = openModal(modalShell('Settings', body, `<button class="btn btn-primary" data-close-modal>Done</button>`), { wide: true });
+  backdrop.querySelectorAll('#themeSeg button').forEach(b => b.addEventListener('click', () => { setTheme(b.dataset.v); backdrop.querySelectorAll('#themeSeg button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); }));
+  backdrop.querySelectorAll('[data-accent]').forEach(b => b.addEventListener('click', () => { setAccent(b.dataset.accent); backdrop.querySelectorAll('[data-accent]').forEach(x=>x.classList.remove('selected')); b.classList.add('selected'); }));
+  backdrop.querySelectorAll('#viewSeg button').forEach(b => b.addEventListener('click', () => { DB.settings.defaultView = b.dataset.v; UI.listMode = b.dataset.v; scheduleSave(); backdrop.querySelectorAll('#viewSeg button').forEach(x=>x.classList.remove('active')); b.classList.add('active'); }));
+  backdrop.querySelector('#trashRetentionSelect').addEventListener('change', e => { DB.settings.trashRetentionDays = +e.target.value; scheduleSave(); });
+}
+
+function setTheme(theme) {
+  DB.settings.theme = theme;
+  applyTheme();
+  scheduleSave();
+}
+function applyTheme() {
+  const theme = DB.settings.theme;
+  const resolved = theme === 'system' ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : theme;
+  document.documentElement.setAttribute('data-theme', resolved);
+  renderTopbar();
+}
+function setAccent(accent) {
+  DB.settings.accent = accent;
+  document.documentElement.setAttribute('data-accent', accent);
+  scheduleSave();
+}
+
+/* ---------------------------------------------------------------
+   KEYBOARD SHORTCUTS MODAL
+   --------------------------------------------------------------- */
+const SHORTCUTS = [
+  ['⌘K / Ctrl+K', 'Open command palette'],
+  ['⌘N / Ctrl+N', 'New prompt'],
+  ['/', 'Focus search'],
+  ['⌘\\ / Ctrl+\\', 'Toggle sidebar'],
+  ['⌘. / Ctrl+.', 'Cycle theme'],
+  ['⌘S / Ctrl+S', 'Save a version checkpoint (in editor)'],
+  ['⌘B / I / U', 'Bold / Italic / Underline (in editor)'],
+  ['Esc', 'Close dialog, palette, or focus mode'],
+  ['?', 'Show this shortcuts list']
+];
+function openShortcutsModal() {
+  const body = SHORTCUTS.map(([k, d]) => `<div class="kbd-row"><span>${d}</span><div class="kbd-combo">${k.split(' / ').map(part => `<span class="kbd-key">${part}</span>`).join('<span class="text-tertiary">/</span>')}</div></div>`).join('');
+  openModal(modalShell('Keyboard Shortcuts', body, `<button class="btn btn-primary" data-close-modal>Got it</button>`));
+}
+
+/* ---------------------------------------------------------------
+   OPT-IN SAMPLE PROMPTS (never auto-loaded — user must click)
+   --------------------------------------------------------------- */
+function loadSamplePrompts() {
+  const ws = getCurrentWorkspace();
+  const folder = getWorkspaceFolders(ws.id)[0];
+  const samples = [
+    {
+      title: 'Blog Post Outline', icon: '✍️', categoryId: 'default:Writing', tags: ['writing', 'outline'],
+      description: 'Turns a topic into a structured outline with a hook and CTA.',
+      content: '<p><strong>Role:</strong> You are an experienced content strategist.</p><p><strong>Task:</strong> Create a blog post outline about {{topic}} for {{audience:a general audience}}.</p><p><strong>Include:</strong> a hook, 3–5 section headers with one-line descriptions, and a closing call to action.</p>'
+    },
+    {
+      title: 'Code Review Checklist', icon: '💻', categoryId: 'default:Coding', tags: ['coding', 'review'],
+      description: 'A structured review pass for a pull request.',
+      content: '<p><strong>Role:</strong> You are a senior {{language:JavaScript}} engineer doing a code review.</p><p><strong>Task:</strong> Review the following change for correctness, readability, and edge cases. Point out issues by line, then summarize risk level as Low / Medium / High.</p><p><strong>Output format:</strong> a bullet list of findings, then a one-line verdict.</p>'
+    },
+    {
+      title: 'Meeting Notes Summarizer', icon: '📋', categoryId: 'default:Productivity', tags: ['productivity', 'summary'],
+      description: 'Condenses raw notes into decisions and action items.',
+      content: '<p><strong>Task:</strong> Convert the notes below into (1) a two-sentence summary, (2) key decisions, (3) action items with an owner and due date if mentioned, (4) open questions.</p><p><strong>Notes:</strong> {{notes}}</p>'
+    }
+  ];
+  samples.forEach(s => {
+    const p = createPrompt(ws.id, folder ? folder.id : null, s);
+    DB.prompts.push(p);
+    DB.versions.push(createVersionSnapshot(p, 'Initial version'));
+  });
+  DB.settings.onboardingDismissed = true;
+  scheduleSave(); render();
+  showToast('Added 3 example prompts', 'success');
+}
+
+/* ---------------------------------------------------------------
+   COMMAND PALETTE
+   --------------------------------------------------------------- */
+function openPalette() {
+  UI.paletteOpen = true; UI.paletteQuery = ''; UI.paletteIndex = 0;
+  const backdrop = document.createElement('div');
+  backdrop.className = 'palette-backdrop';
+  backdrop.id = 'paletteBackdrop';
+  backdrop.innerHTML = `
+    <div class="palette">
+      <div class="palette-input-row">${ICONS.search}<input class="palette-input" id="paletteInput" placeholder="Search prompts, folders, tags, or run a command…"/></div>
+      <div class="palette-results" id="paletteResults"></div>
+      <div class="palette-footer"><span><span class="kbd-key">↑↓</span> navigate</span><span><span class="kbd-key">↵</span> select</span><span><span class="kbd-key">esc</span> close</span></div>
+    </div>`;
+  backdrop.addEventListener('mousedown', e => { if (e.target === backdrop) closePalette(); });
+  document.body.appendChild(backdrop);
+  renderPaletteResults();
+  const input = document.getElementById('paletteInput');
+  input.addEventListener('input', e => { UI.paletteQuery = e.target.value; UI.paletteIndex = 0; renderPaletteResults(); });
+  setTimeout(() => input.focus(), 20);
+}
+function closePalette() {
+  UI.paletteOpen = false;
+  const el = document.getElementById('paletteBackdrop');
+  if (el) el.remove();
+}
+
+function getPaletteItems() {
+  const q = UI.paletteQuery.trim();
+  const ws = getCurrentWorkspace();
+  const groups = [];
+
+  const actions = [
+    { icon: ICONS.plus, title: 'New Prompt', run: () => createNewPrompt() },
+    { icon: ICONS.folderPlus, title: 'New Folder', run: () => openFolderModal(null, null) },
+    { icon: '✨', title: 'New Workspace', run: () => openWorkspaceModal(null) },
+    { icon: ICONS.home, title: 'Go to Dashboard', run: () => { UI.view = 'dashboard'; render(); } },
+    { icon: ICONS.trash, title: 'Go to Trash', run: () => { UI.view = 'list'; UI.smartView = 'trash'; UI.activeFolderId = null; render(); } },
+    { icon: DB.settings.theme === 'dark' ? ICONS.sun : ICONS.moon, title: 'Toggle Theme', run: () => setTheme(DB.settings.theme === 'dark' ? 'light' : 'dark') },
+    { icon: ICONS.settings, title: 'Open Settings', run: () => openSettingsModal() },
+    { icon: ICONS.download, title: 'Export Backup', run: () => exportFullBackup() },
+    { icon: ICONS.upload, title: 'Import Backup', run: () => openImportExportModal() },
+    { icon: ICONS.keyboard, title: 'Show Keyboard Shortcuts', run: () => openShortcutsModal() }
+  ];
+  DB.workspaces.filter(w => w.id !== ws.id).forEach(w => actions.push({ icon: w.icon, title: 'Switch to ' + w.name, run: () => switchWorkspace(w.id) }));
+
+  if (!q) {
+    groups.push({ label: 'Actions', items: actions.slice(0, 6).map(a => ({ ...a, sub: '' })) });
+    const recents = recentPrompts(getWorkspacePrompts(ws.id)).slice(0, 5);
+    if (recents.length) groups.push({ label: 'Recent', items: recents.map(p => ({ icon: p.icon || '📝', title: p.title, sub: getFolderPath(p.folderId).map(f=>f.name).join(' / '), run: () => openPrompt(p.id) })) });
+    return groups;
+  }
+
+  const matchedActions = actions.map(a => ({ a, score: Utils.fuzzyScore(q, a.title) })).filter(x => x.score >= 0).sort((a,b)=>b.score-a.score).map(x => ({ ...x.a, sub: '' }));
+  if (matchedActions.length) groups.push({ label: 'Actions', items: matchedActions.slice(0, 5) });
+
+  const prompts = getWorkspacePrompts(ws.id).map(p => {
+    const fields = [
+      { score: Utils.fuzzyScore(q, p.title), weight: 15 },
+      { score: Utils.fuzzyScore(q, Utils.stripHtml(p.content)), weight: 0 },
+      { score: Utils.fuzzyScore(q, (p.tags || []).join(' ')), weight: 5 }
+    ];
+    const matched = fields.filter(f => f.score >= 0);
+    return { p, score: matched.length ? Math.max(...matched.map(f => f.score + f.weight)) : -1 };
+  }).filter(x => x.score >= 0).sort((a,b)=>b.score-a.score).slice(0, 8);
+  if (prompts.length) groups.push({ label: 'Prompts', items: prompts.map(x => ({ icon: x.p.icon || '📝', title: x.p.title, sub: getFolderPath(x.p.folderId).map(f=>f.name).join(' / '), run: () => openPrompt(x.p.id) })) });
+
+  const folders = getWorkspaceFolders(ws.id).map(f => ({ f, score: Utils.fuzzyScore(q, f.name) })).filter(x => x.score >= 0).sort((a,b)=>b.score-a.score).slice(0, 5);
+  if (folders.length) groups.push({ label: 'Folders', items: folders.map(x => ({ icon: x.f.icon, title: x.f.name, sub: 'Folder', run: () => openFolder(x.f.id) })) });
+
+  return groups;
+}
+
+function renderPaletteResults() {
+  const groups = getPaletteItems();
+  const flat = groups.flatMap(g => g.items);
+  UI.paletteIndex = Utils.clamp(UI.paletteIndex, 0, Math.max(0, flat.length - 1));
+  let flatIdx = 0;
+  const html = groups.length ? groups.map(g => `
+    <div class="palette-group-label">${g.label}</div>
+    ${g.items.map(it => {
+      const idx = flatIdx++;
+      return `<div class="palette-item ${idx === UI.paletteIndex ? 'highlighted' : ''}" data-idx="${idx}">
+        <div class="palette-item-icon">${it.icon}</div>
+        <div class="palette-item-main"><div class="palette-item-title">${Utils.escapeHtml(it.title)}</div>${it.sub ? `<div class="palette-item-sub">${Utils.escapeHtml(it.sub)}</div>` : ''}</div>
+      </div>`;
+    }).join('')}
+  `).join('') : `<div class="palette-empty">No matches. Try a different search.</div>`;
+  const resEl = document.getElementById('paletteResults');
+  resEl.innerHTML = html;
+  resEl.querySelectorAll('[data-idx]').forEach(el => el.addEventListener('click', () => { runPaletteItem(+el.dataset.idx); }));
+}
+
+function runPaletteItem(idx) {
+  const groups = getPaletteItems();
+  const flat = groups.flatMap(g => g.items);
+  const item = flat[idx];
+  if (!item) return;
+  closePalette();
+  item.run();
+}
+
+function handlePaletteKeydown(e) {
+  if (!UI.paletteOpen) return;
+  const groups = getPaletteItems();
+  const flat = groups.flatMap(g => g.items);
+  if (e.key === 'ArrowDown') { e.preventDefault(); UI.paletteIndex = Utils.clamp(UI.paletteIndex + 1, 0, flat.length - 1); renderPaletteResults(); }
+  else if (e.key === 'ArrowUp') { e.preventDefault(); UI.paletteIndex = Utils.clamp(UI.paletteIndex - 1, 0, flat.length - 1); renderPaletteResults(); }
+  else if (e.key === 'Enter') { e.preventDefault(); runPaletteItem(UI.paletteIndex); }
+  else if (e.key === 'Escape') { e.preventDefault(); closePalette(); }
+}
+
+/* ---------------------------------------------------------------
+   CORE ACTIONS
+   --------------------------------------------------------------- */
+function createNewPrompt() {
+  const ws = getCurrentWorkspace();
+  const folderId = UI.activeFolderId || DB.lastOpenedFolderId || (getWorkspaceFolders(ws.id)[0] || {}).id || null;
+  const p = createPrompt(ws.id, folderId);
+  DB.prompts.push(p);
+  DB.versions.push(createVersionSnapshot(p, 'Initial version'));
+  logActivity('created', p.id, p.title);
+  scheduleSave();
+  openPrompt(p.id);
+}
+
+function openPrompt(id) {
+  const p = DB.prompts.find(x => x.id === id);
+  if (!p) return;
+  p.lastOpenedAt = Date.now();
+  UI.activePromptId = id;
+  UI.view = 'editor';
+  UI.contextTab = 'meta';
+  UI.zen = false;
+  scheduleSave();
+  render();
+}
+
+function exitEditor() {
+  UI.view = UI.activeFolderId || UI.smartView ? 'list' : 'dashboard';
+  UI.activePromptId = null;
+  UI.zen = false;
+  document.body.classList.remove('zen');
+  render();
+}
+
+function openFolder(folderId) {
+  UI.activeFolderId = folderId; UI.smartView = null; UI.activeTagFilter = null; UI.searchQuery = '';
+  UI.view = 'list'; UI.bulkMode = false; UI.selectedIds.clear();
+  DB.lastOpenedFolderId = folderId;
+  const folder = DB.folders.find(f => f.id === folderId);
+  if (folder && folder.parentId) UI.expandedFolders.add(folder.parentId);
+  scheduleSave();
+  render();
+}
+
+function openSmartView(id) {
+  if (id === 'all') { UI.smartView = null; UI.activeFolderId = null; }
+  else { UI.smartView = id; UI.activeFolderId = null; }
+  UI.activeTagFilter = null; UI.searchQuery = ''; UI.view = 'list'; UI.bulkMode = false; UI.selectedIds.clear();
+  render();
+}
+
+function switchWorkspace(id) {
+  DB.currentWorkspaceId = id;
+  UI.activeFolderId = null; UI.smartView = null; UI.activeTagFilter = null; UI.searchQuery = '';
+  UI.view = 'dashboard';
+  scheduleSave(); render();
+}
+
+function trashPrompt(id) {
+  const idx = DB.prompts.findIndex(p => p.id === id);
+  if (idx === -1) return;
+  const [p] = DB.prompts.splice(idx, 1);
+  p.deletedAt = Date.now();
+  DB.trash.push(p);
+  logActivity('deleted', p.id, p.title);
+  scheduleSave();
+  if (UI.view === 'editor' && UI.activePromptId === id) exitEditor(); else render();
+  showToast('Moved to Trash', 'success', 'Undo', () => restoreFromTrash(id));
+}
+
+function restoreFromTrash(id) {
+  const idx = DB.trash.findIndex(p => p.id === id);
+  if (idx === -1) return;
+  const [p] = DB.trash.splice(idx, 1);
+  delete p.deletedAt;
+  DB.prompts.push(p);
+  scheduleSave(); render();
+  showToast('Restored', 'success');
+}
+
+function deleteForever(id) {
+  confirmModal('Delete forever?', 'This cannot be undone. The prompt and its version history will be permanently removed.', 'Delete Forever', () => {
+    DB.trash = DB.trash.filter(p => p.id !== id);
+    DB.versions = DB.versions.filter(v => v.promptId !== id);
+    scheduleSave(); render();
+    showToast('Deleted permanently', 'success');
+  }, true);
+}
+
+function emptyTrash() {
+  const ws = getCurrentWorkspace();
+  const ids = DB.trash.filter(p => p.workspaceId === ws.id).map(p => p.id);
+  if (!ids.length) return;
+  confirmModal('Empty Trash?', `Permanently delete ${ids.length} prompt${ids.length===1?'':'s'} in this workspace. This cannot be undone.`, 'Empty Trash', () => {
+    const idSet = new Set(ids);
+    DB.trash = DB.trash.filter(p => !idSet.has(p.id));
+    DB.versions = DB.versions.filter(v => !idSet.has(v.promptId));
+    scheduleSave(); render();
+    showToast('Trash emptied', 'success');
+  }, true);
+}
+
+function toggleSelect(id) {
+  if (UI.selectedIds.has(id)) UI.selectedIds.delete(id); else UI.selectedIds.add(id);
+  renderMain();
+}
+
+function bulkAction(kind) {
+  const ids = [...UI.selectedIds];
+  if (!ids.length) return;
+  if (kind === 'favorite') ids.forEach(id => { const p = DB.prompts.find(x => x.id === id); if (p) p.favorite = true; });
+  else if (kind === 'archive') ids.forEach(id => { const p = DB.prompts.find(x => x.id === id); if (p) p.archived = true; });
+  else if (kind === 'trash') { ids.forEach(id => trashPromptSilent(id)); }
+  else if (kind === 'export') { exportBulkSelection(); return; }
+  UI.selectedIds.clear(); UI.bulkMode = false;
+  scheduleSave(); render();
+  showToast(`Updated ${ids.length} prompt${ids.length===1?'':'s'}`, 'success');
+}
+function trashPromptSilent(id) {
+  const idx = DB.prompts.findIndex(p => p.id === id);
+  if (idx === -1) return;
+  const [p] = DB.prompts.splice(idx, 1);
+  p.deletedAt = Date.now();
+  DB.trash.push(p);
+}
+
+function quickCopy(id) {
+  const p = DB.prompts.find(x => x.id === id) || DB.trash.find(x => x.id === id);
+  if (p) copyPromptToClipboard(p);
+}
+
+function rerunSearch(q) {
+  UI.searchQuery = q; UI.view = 'list'; UI.activeFolderId = null; UI.smartView = null; UI.activeTagFilter = null;
+  document.getElementById('searchTopInput') && (document.getElementById('searchTopInput').value = q);
+  render();
+}
+
+function commitSearch(q) {
+  UI.searchQuery = q;
+  if (q.trim()) {
+    DB.searchHistory = [{ query: q.trim(), timestamp: Date.now() }, ...DB.searchHistory.filter(s => s.query !== q.trim())].slice(0, MAX_SEARCH_HISTORY);
+    scheduleSave();
+  }
+  UI.view = 'list'; UI.activeFolderId = null; UI.smartView = null; UI.activeTagFilter = null;
+  render();
+}
+
+/* ---------------------------------------------------------------
+   MASTER ACTION DISPATCHER
+   Every data-action attribute in the app is handled here in one place.
+   --------------------------------------------------------------- */
+function handleActionClick(e) {
+  const target = e.currentTarget;
+  const action = target.dataset.action;
+  if (target.dataset.stop) e.stopPropagation();
+  const dsId = target.dataset.id;
+
+  switch (action) {
+    case 'new-prompt': createNewPrompt(); break;
+    case 'new-folder': openFolderModal(null, null); break;
+    case 'new-workspace': closeModal(); openWorkspaceModal(null); break;
+    case 'go-dashboard': UI.view = 'dashboard'; render(); break;
+    case 'go-smart-view': openSmartView(dsId); break;
+    case 'open-folder': openFolder(dsId); break;
+    case 'toggle-folder-expand':
+      if (UI.expandedFolders.has(dsId)) UI.expandedFolders.delete(dsId); else UI.expandedFolders.add(dsId);
+      renderSidebar(); break;
+    case 'folder-menu': openFolderContextMenu(dsId, target); break;
+    case 'filter-tag':
+      UI.activeTagFilter = (UI.activeTagFilter === target.dataset.tag) ? null : target.dataset.tag;
+      UI.view = 'list'; UI.activeFolderId = null; UI.smartView = null; UI.searchQuery = ''; render(); break;
+    case 'toggle-sidebar': DB.settings.sidebarCollapsed = !DB.settings.sidebarCollapsed; scheduleSave(); renderSidebar(); break;
+    case 'open-import-export': closeModal(); openImportExportModal(); break;
+    case 'export-backup': exportFullBackup(); break;
+    case 'load-samples': loadSamplePrompts(); break;
+    case 'dismiss-onboarding': DB.settings.onboardingDismissed = true; scheduleSave(); render(); break;
+    case 'open-prompt': openPrompt(dsId); break;
+    case 'rerun-search': rerunSearch(target.dataset.q); break;
+    case 'set-list-mode': UI.listMode = target.dataset.mode; renderMain(); break;
+    case 'toggle-bulk-mode': UI.bulkMode = !UI.bulkMode; if (!UI.bulkMode) UI.selectedIds.clear(); renderMain(); break;
+    case 'toggle-select': toggleSelect(dsId); break;
+    case 'quick-copy': quickCopy(dsId); break;
+    case 'bulk-favorite': bulkAction('favorite'); break;
+    case 'bulk-archive': bulkAction('archive'); break;
+    case 'bulk-export': bulkAction('export'); break;
+    case 'bulk-trash': bulkAction('trash'); break;
+    case 'restore-prompt': restoreFromTrash(dsId); break;
+    case 'delete-forever': deleteForever(dsId); break;
+    case 'empty-trash': emptyTrash(); break;
+    case 'exit-editor': exitEditor(); break;
+    case 'toggle-favorite': toggleField(DB.prompts.find(p => p.id === dsId), 'favorite'); break;
+    case 'toggle-pinned': toggleField(DB.prompts.find(p => p.id === dsId), 'pinned'); break;
+    case 'toggle-zen': UI.zen = !UI.zen; renderEditorView(document.getElementById('mainScroll')); break;
+    case 'prompt-menu': openPromptContextMenu(dsId, target); break;
+    case 'open-framework-menu': openFrameworkMenu(target); break;
+    case 'set-context-tab': UI.contextTab = target.dataset.tab; renderContextPanel(); break;
+    case 'set-prompt-color': { const p = getActivePrompt(); if (p) { p.color = target.dataset.color; p.updatedAt = Date.now(); scheduleSave(); renderContextPanel(); } break; }
+    case 'set-prompt-icon': { const p = getActivePrompt(); if (p) { p.icon = target.dataset.icon; p.updatedAt = Date.now(); scheduleSave(); renderContextPanel(); } break; }
+    case 'move-prompt': { const p = getActivePrompt(); if (p) openMovePromptModal(p); break; }
+    case 'archive-prompt': toggleField(DB.prompts.find(p => p.id === dsId) || getActivePrompt(), 'archived'); break;
+    case 'trash-prompt': trashPrompt(dsId || (getActivePrompt() && getActivePrompt().id)); break;
+    case 'manual-save-version': manualSaveVersion(); break;
+    case 'view-version': viewVersionDetail(dsId); break;
+    case 'diff-versions': diffVersionsModal(target.dataset.older, target.dataset.newer); break;
+    case 'restore-version': closeModal(); restoreVersion(dsId); break;
+    case 'open-palette': openPalette(); break;
+    case 'open-shortcuts': closeModal(); openShortcutsModal(); break;
+    case 'open-settings': openSettingsModal(); break;
+    case 'switch-workspace': switchWorkspace(dsId); closeModal(); break;
+    default: break;
+  }
+}
+
+/* ---------------------------------------------------------------
+   SIDEBAR EVENTS + DRAG & DROP for folders
+   --------------------------------------------------------------- */
+function bindSidebarEvents() {
+  const el = document.getElementById('sidebar');
+  el.querySelectorAll('[data-action]').forEach(node => node.addEventListener('click', handleActionClick));
+  el.querySelectorAll('.folder-row').forEach(row => {
+    row.addEventListener('dragstart', e => { UI.dragFolderId = row.dataset.id; row.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; });
+    row.addEventListener('dragend', () => { row.classList.remove('dragging'); document.querySelectorAll('.folder-row.drag-over').forEach(r => r.classList.remove('drag-over')); });
+    row.addEventListener('dragover', e => { e.preventDefault(); if (UI.dragFolderId && UI.dragFolderId !== row.dataset.id) row.classList.add('drag-over'); });
+    row.addEventListener('dragleave', () => row.classList.remove('drag-over'));
+    row.addEventListener('drop', e => {
+      e.preventDefault(); row.classList.remove('drag-over');
+      const draggedId = UI.dragFolderId, targetId = row.dataset.id;
+      UI.dragFolderId = null;
+      if (!draggedId || draggedId === targetId) return;
+      const dragged = DB.folders.find(f => f.id === draggedId);
+      const targetFolder = DB.folders.find(f => f.id === targetId);
+      if (!dragged || !targetFolder) return;
+      let ancestor = targetFolder;
+      while (ancestor) { if (ancestor.id === dragged.id) return; ancestor = ancestor.parentId ? DB.folders.find(f => f.id === ancestor.parentId) : null; }
+      dragged.parentId = targetFolder.id;
+      dragged.updatedAt = Date.now();
+      UI.expandedFolders.add(targetFolder.id);
+      scheduleSave(); renderSidebar();
+      showToast('Folder moved', 'success');
+    });
+  });
+}
+
+/* ---------------------------------------------------------------
+   GLOBAL KEYBOARD SHORTCUTS
+   --------------------------------------------------------------- */
+function isTypingTarget(el) {
+  if (!el) return false;
+  const tag = el.tagName;
+  return tag === 'INPUT' || tag === 'TEXTAREA' || el.isContentEditable;
+}
+
+function onGlobalKeydown(e) {
+  if (UI.paletteOpen) { handlePaletteKeydown(e); return; }
+  const mod = e.metaKey || e.ctrlKey;
+
+  if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); openPalette(); return; }
+  if (e.key === 'Escape') {
+    if (document.getElementById('activeModalBackdrop')) { closeModal(); return; }
+    if (UI.zen) { UI.zen = false; renderEditorView(document.getElementById('mainScroll')); return; }
+    return;
+  }
+  if (isTypingTarget(document.activeElement)) return;
+
+  if (mod && e.key.toLowerCase() === 'n') { e.preventDefault(); createNewPrompt(); return; }
+  if (mod && e.key === '\\') { e.preventDefault(); DB.settings.sidebarCollapsed = !DB.settings.sidebarCollapsed; scheduleSave(); renderSidebar(); return; }
+  if (mod && e.key === '.') { e.preventDefault(); setTheme(DB.settings.theme === 'dark' ? 'light' : 'dark'); return; }
+  if (e.key === '/') { e.preventDefault(); openPalette(); return; }
+  if (e.key === '?') { e.preventDefault(); openShortcutsModal(); return; }
+}
+
+/* ---------------------------------------------------------------
+   BOOTSTRAP
+   --------------------------------------------------------------- */
+async function initApp() {
+  await initDB();
+  applyTheme();
+  document.documentElement.setAttribute('data-accent', DB.settings.accent || 'quill');
+  document.querySelector('#globalSearchBtn > span:first-child').innerHTML = ICONS.search;
+  document.getElementById('settingsBtn').innerHTML = ICONS.settings;
+  UI.listMode = DB.settings.defaultView || 'grid';
+  UI.activeFolderId = null;
+  UI.view = 'dashboard';
+
+  // Static shell — bound once, never re-rendered wholesale
+  document.getElementById('wsSwitcherBtn').addEventListener('click', () => openWorkspaceSwitcherModal());
+  document.getElementById('globalSearchBtn').addEventListener('click', () => openPalette());
+  document.getElementById('newPromptTopBtn').addEventListener('click', () => createNewPrompt());
+  document.getElementById('themeToggleBtn').addEventListener('click', () => setTheme(DB.settings.theme === 'dark' ? 'light' : 'dark'));
+  document.getElementById('settingsBtn').addEventListener('click', () => openSettingsModal());
+  document.getElementById('fab').addEventListener('click', () => createNewPrompt());
+
+  document.addEventListener('keydown', onGlobalKeydown);
+  window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (DB.settings.theme === 'system') applyTheme(); });
+
+  render();
+  setSaveIndicator('saved');
+
+  window.addEventListener('beforeunload', () => { if (saveTimer) StorageAdapter.save(DB); });
+}
+
+document.addEventListener('DOMContentLoaded', initApp);
+
+</script>
+</body>
+</html>
